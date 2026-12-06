@@ -1,3 +1,4 @@
+import {client,loginUrl} from './auth.js';
 const posters = [
   ['Interstellar', 'tt0816692'],
   ['Stranger Things', 'tt4574334'],
@@ -40,24 +41,6 @@ for (const [title, source] of posters) {
   wall.append(tile);
 }
 const feedback = document.querySelector('#feedback');
-function pending(feature) {
-  feedback.textContent = feature + ' estará disponível em breve.';
-}
-document.querySelector('#google').onclick = () => pending('O acesso com Google');
-document.querySelectorAll('[data-action]').forEach(button => {
-  button.onclick = () => pending(button.dataset.action);
-});
-document.querySelector('#loginForm').onsubmit = event => {
-  event.preventDefault();
-  try {
-    sessionStorage.setItem('candy.demo', '1');
-  } catch {
-    feedback.textContent = 'Permita o armazenamento da sessão nesta aba para continuar.';
-    return;
-  }
-  event.currentTarget.reset();
-  location.replace('catalogo.html' + location.hash);
-};
 const password = document.querySelector('#password');
 const show = document.querySelector('#show');
 show.onclick = () => {
@@ -65,4 +48,40 @@ show.onclick = () => {
   password.type = visible ? 'text' : 'password';
   show.setAttribute('aria-label', visible ? 'Ocultar senha' : 'Mostrar senha');
   show.setAttribute('aria-pressed', String(visible));
+};
+
+const form=document.querySelector('#loginForm'), email=form.querySelector('#email'), submit=form.querySelector('.primary');
+const signup=document.querySelector('[data-action="O cadastro"]'), forgot=document.querySelector('[data-action="A recuperação de senha"]');
+let mode='login';
+function setMode(next) {
+  mode=next;
+  const labels={login:'Entrar',signup:'Criar conta',reset:'Enviar link',update:'Salvar nova senha'};
+  document.querySelector('#title').textContent=submit.textContent=labels[next];
+  email.required=next!=='update'; email.disabled=next==='update';
+  password.disabled=next==='reset'; password.required=!password.disabled;
+  password.autocomplete=next==='login'?'current-password':'new-password';
+  password.minLength=['signup','update'].includes(next)?8:1;
+  signup.textContent=next==='login'?'Criar conta':'Voltar ao login';
+  feedback.textContent='';
+}
+signup.onclick=()=>setMode(mode==='login'?'signup':'login');
+forgot.onclick=()=>setMode('reset');
+client.auth.onAuthStateChange(event=>{if(event==='PASSWORD_RECOVERY')setMode('update');});
+if(new URLSearchParams(location.hash.slice(1)).get('type')==='recovery')setMode('update');
+form.onsubmit=async e=>{
+  e.preventDefault(); submit.disabled=true;
+  const credentials={email:email.value.trim(),password:password.value};
+  try {
+    let result;
+    if(mode==='reset') result=await client.auth.resetPasswordForEmail(credentials.email,{redirectTo:loginUrl});
+    else if(mode==='signup') result=await client.auth.signUp({...credentials,options:{emailRedirectTo:loginUrl}});
+    else if(mode==='update') result=await client.auth.updateUser({password:password.value});
+    else result=await client.auth.signInWithPassword(credentials);
+    if(result.error) throw result.error;
+    if(mode==='reset') feedback.textContent='Se o e-mail estiver cadastrado, você receberá um link.';
+    else if(mode==='signup'&&!result.data.session) feedback.textContent='Confira seu e-mail para confirmar o cadastro.';
+    else location.replace('catalogo.html');
+    password.value='';
+  } catch(error) { feedback.textContent=error.code==='invalid_credentials'?'E-mail ou senha incorretos.':error.message; }
+  finally {submit.disabled=false;}
 };

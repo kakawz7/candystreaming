@@ -1,24 +1,14 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <script>
-    function checkEntry() {
-      let entered = false;
-      try { entered = sessionStorage.getItem('candy.demo') === '1'; } catch {}
-      if (entered) return;
-      document.documentElement.style.display = 'none';
-      location.replace('login.html' + location.hash);
-    }
-    checkEntry();
-    addEventListener('pageshow', checkEntry);
-  </script>
+  <style>html:not(.authenticated) body{display:none}</style>
   <noscript><meta http-equiv="refresh" content="0;url=login.html"><style>body{display:none}</style></noscript>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#101113">
   <title>Início — Candy</title>
   <link rel="stylesheet" href="catalogo.css?v=6">
-  <script src="catalogo.js?v=5" type="module"></script>
+  <script src="catalogo.js?v=7" type="module"></script>
 </head>
 <body>
   <header>
@@ -51,9 +41,9 @@
     <label class="setting"><span>Reduzir movimento<small>Desativa animações. A preferência do dispositivo também é respeitada.</small></span><input id="quiet" type="checkbox"></label>
     <label class="setting"><span>Mostrar sinopse no destaque</span><input id="summary-toggle" type="checkbox"></label>
     <h3>Conta</h3><a class="exit-preview" href="login.html">Sair</a>
-    <p>Você está usando um perfil de teste neste navegador.</p>
-    <button id="delete-profile">Excluir minha conta de teste</button>
-    <div id="confirm-delete" hidden><p>Excluir sua lista e preferências deste navegador e encerrar a sessão? Essa ação é permanente.</p>
+    <p>Preferências de exibição neste dispositivo.</p>
+    <button id="delete-profile">Limpar preferências locais</button>
+    <div id="confirm-delete" hidden><p>Limpar as preferências de exibição deste navegador?</p>
     <button id="cancel-delete">Cancelar</button> <button id="erase">Confirmar exclusão</button></div>
   </dialog>
 </body>

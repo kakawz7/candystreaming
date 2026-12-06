@@ -1,3 +1,9 @@
+import {client} from './auth.js';
+const {data:{user}}=await client.auth.getUser();
+if(!user){location.replace('login.html');throw new Error('Sessão necessária');}
+client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(session&&session.user.id!==user.id))location.replace('login.html');});
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+document.documentElement.classList.add('authenticated');
 import { titles } from './catalogo-dados.js';
 
 const sections = document.querySelector('#collections');
@@ -7,21 +13,25 @@ const dialog = document.querySelector('#details');
 const detailSave = document.querySelector('#detail-save');
 const routes = { inicio: 'Início', filmes: 'Filmes', series: 'Séries', lista: 'Minha lista' };
 let selected;
-let saved = new Set();
-try {
-  const ids = JSON.parse(localStorage.getItem('candy.minha-lista') || '[]');
-  if (Array.isArray(ids)) saved = new Set(ids);
-} catch {}
+const initial=await client.from('watchlist').select('title_id').eq('user_id',user.id);
+const saved=new Set((initial.data||[]).map(row=>row.title_id));
+if(initial.error) alert('Não foi possível carregar Minha lista. Atualize para tentar novamente.');
 
 function saveLabel(button, item) {
   const added = saved.has(item.id);
   button.textContent = added ? '✓  Na minha lista' : '+  Minha lista';
   button.setAttribute('aria-pressed', String(added));
 }
-function toggle(item) {
-  if (saved.has(item.id)) saved.delete(item.id);
-  else saved.add(item.id);
-  try { localStorage.setItem('candy.minha-lista', JSON.stringify([...saved])); } catch {}
+async function toggle(item) {
+  if(featureSave.disabled) return;
+  featureSave.disabled=detailSave.disabled=true;
+  try {
+    const remove=saved.has(item.id);
+    const table=client.from('watchlist');
+    const {error}=remove?await table.delete().eq('user_id',user.id).eq('title_id',item.id):await table.insert({user_id:user.id,title_id:item.id});
+    if(error){alert('Não foi possível atualizar Minha lista.');return;}
+    if(remove)saved.delete(item.id);else saved.add(item.id);
+  } finally {featureSave.disabled=detailSave.disabled=false;}
   saveLabel(featureSave, titles[0]);
   if (dialog.open) saveLabel(detailSave, item);
 }
@@ -172,9 +182,10 @@ window.addEventListener('wheel', event => {
 for (const event of ['pointerdown','keydown','hashchange']) window.addEventListener(event, stopWheel);
 reducedMotion.addEventListener('change', stopWheel);
 
-document.querySelector('.exit-preview').addEventListener('click', event => {
+document.querySelector('.exit-preview').addEventListener('click', async event => {
   event.preventDefault();
-  sessionStorage.removeItem('candy.demo');
+  const {error}=await client.auth.signOut({scope:'local'});
+  if(error){alert('Não foi possível sair. Tente novamente.');return;}
   location.replace('login.html');
 });
 
@@ -214,7 +225,6 @@ document.querySelector('#cancel-delete').onclick = () => {
   deleteButton.focus();
 };
 document.querySelector('#erase').onclick = () => {
-  for (const key of ['candy.minha-lista', 'candy.quiet', 'candy.summaries']) localStorage.removeItem(key);
-  sessionStorage.removeItem('candy.demo');
-  location.replace('login.html');
+  for (const key of ['candy.quiet', 'candy.summaries']) localStorage.removeItem(key);
+  location.reload();
 };
