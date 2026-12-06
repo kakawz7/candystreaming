@@ -1,0 +1,220 @@
+import { titles } from './catalogo-dados.js';
+
+const sections = document.querySelector('#collections');
+const hero = document.querySelector('.hero');
+const featureSave = document.querySelector('#feature-save');
+const dialog = document.querySelector('#details');
+const detailSave = document.querySelector('#detail-save');
+const routes = { inicio: 'Início', filmes: 'Filmes', series: 'Séries', lista: 'Minha lista' };
+let selected;
+let saved = new Set();
+try {
+  const ids = JSON.parse(localStorage.getItem('candy.minha-lista') || '[]');
+  if (Array.isArray(ids)) saved = new Set(ids);
+} catch {}
+
+function saveLabel(button, item) {
+  const added = saved.has(item.id);
+  button.textContent = added ? '✓  Na minha lista' : '+  Minha lista';
+  button.setAttribute('aria-pressed', String(added));
+}
+function toggle(item) {
+  if (saved.has(item.id)) saved.delete(item.id);
+  else saved.add(item.id);
+  try { localStorage.setItem('candy.minha-lista', JSON.stringify([...saved])); } catch {}
+  saveLabel(featureSave, titles[0]);
+  if (dialog.open) saveLabel(detailSave, item);
+}
+function details(item) {
+  selected = item;
+  dialog.querySelector('#detail-art').src = item.poster;
+  dialog.querySelector('#detail-meta').textContent = [item.type, item.year, item.genre].join('  ·  ');
+  dialog.querySelector('#detail-title').textContent = item.name;
+  dialog.querySelector('#detail-copy').textContent = item.description;
+  saveLabel(detailSave, item);
+  dialog.showModal();
+}
+dialog.setAttribute('aria-labelledby','detail-title');
+dialog.querySelector('.close').onclick = () => dialog.close();
+dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
+dialog.addEventListener('close', () => {
+  if (location.hash === '#lista') {
+    const touched = selected.id;
+    render();
+    const focusTarget = sections.querySelector('[data-id="'+touched+'"]') || sections.querySelector('button, a');
+    focusTarget?.focus();
+  }
+});
+detailSave.onclick = () => toggle(selected);
+featureSave.onclick = () => toggle(titles[0]);
+
+function shelf(label, items, route, home) {
+  const section = document.createElement('section');
+  section.className = 'shelf';
+  const heading = document.createElement('div');
+  heading.className = 'shelf-heading';
+  const title = document.createElement(home ? 'h2' : 'h1');
+  title.textContent = label;
+  heading.append(title);
+  if (home) {
+    const link = document.createElement('a');
+    link.href = '#' + route;
+    link.textContent = 'Ver ' + label.toLowerCase();
+    heading.append(link);
+  }
+  section.append(heading);
+  const grid = document.createElement('div');
+  grid.className = home ? 'posters strip' : 'posters';
+  for (const item of items) {
+    const card = document.createElement('button');
+    card.className = 'card';
+    card.dataset.id = item.id;
+    card.setAttribute('aria-label','Ver detalhes de ' + item.name);
+    const img = new Image();
+    img.loading = 'lazy';
+    img.src = item.poster;
+    img.alt = '';
+    const name = document.createElement('strong');
+    name.textContent = item.name;
+    const meta = document.createElement('span');
+    meta.textContent = item.year + ' · ' + item.genre;
+    card.append(img, name, meta);
+    card.onclick = () => details(item);
+    grid.append(card);
+  }
+  section.append(grid);
+  if (!items.length) {
+    const empty = document.createElement('p');
+    empty.textContent = 'Os títulos que você salvar aparecem aqui.';
+    const browse = document.createElement('a');
+    browse.href = '#inicio';
+    browse.textContent = 'Explorar catálogo';
+    section.append(empty, browse);
+  }
+  sections.append(section);
+  for (const card of grid.children) reveal.observe(card);
+}
+const nav = document.querySelector('nav');
+const reveal = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    entry.target.classList.add('arrived');
+    reveal.unobserve(entry.target);
+  }
+}, {threshold:0.08});
+function positionBubble() {
+  const active = nav.querySelector('[aria-current]');
+  if (!active) return;
+  nav.style.setProperty('--bubble-x', active.offsetLeft + 'px');
+  nav.style.setProperty('--bubble-width', active.offsetWidth + 'px');
+}
+function render() {
+  const hash = location.hash.slice(1);
+  const route = Object.hasOwn(routes, hash) ? hash : 'inicio';
+  const home = route === 'inicio';
+  hero.hidden = !home;
+  document.body.classList.toggle('catalog-view', !home);
+  document.title = routes[route] + ' — Candy';
+  for (const a of document.querySelectorAll('nav a')) {
+    if (a.hash === '#' + route) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  saveLabel(featureSave, titles[0]);
+  positionBubble();
+  reveal.disconnect();
+  sections.replaceChildren();
+  if (home || route === 'filmes') shelf('Filmes', titles.filter(t => t.type === 'Filme'), 'filmes', home);
+  if (home || route === 'series') shelf('Séries', titles.filter(t => t.type === 'Série'), 'series', home);
+  if (route === 'lista') shelf('Minha lista', titles.filter(t => saved.has(t.id)), 'lista', false);
+}
+addEventListener('hashchange', () => { if (dialog.open) dialog.close(); render(); window.scrollTo(0,0); });
+render();
+new ResizeObserver(positionBubble).observe(nav);
+document.fonts.ready.then(positionBubble);
+document.querySelector('#feature-info').onclick = () => details(titles[0]);
+
+// Ease discrete wheel steps. Fine trackpad deltas and touch keep native scrolling.
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let scrollFrame = 0;
+let scrollTarget = 0;
+let lastFrame = 0;
+let scrollPosition = 0;
+function stopWheel() {
+  cancelAnimationFrame(scrollFrame);
+  scrollFrame = 0;
+}
+function advanceWheel(now) {
+  const elapsed = Math.min(now - lastFrame, 48);
+  lastFrame = now;
+  scrollPosition += (scrollTarget - scrollPosition) * (1 - Math.exp(-elapsed / 92));
+  const done = Math.abs(scrollTarget - scrollPosition) < 0.8;
+  window.scrollTo({top: done ? scrollTarget : scrollPosition, behavior:'instant'});
+  scrollFrame = done ? 0 : requestAnimationFrame(advanceWheel);
+}
+window.addEventListener('wheel', event => {
+  const stepped = event.deltaMode === 1 || (event.deltaMode === 0 && Number.isInteger(event.deltaY) && Math.abs(event.deltaY) >= 90);
+  if (!stepped || event.ctrlKey || event.shiftKey || event.deltaX || dialog.open || settings.open || document.documentElement.classList.contains('quiet') || reducedMotion.matches || !event.cancelable || event.defaultPrevented) {
+    stopWheel();
+    return;
+  }
+  const limit = document.documentElement.scrollHeight - innerHeight;
+  const distance = event.deltaY * (event.deltaMode === 1 ? 16 : 1);
+  const origin = scrollFrame ? scrollTarget : scrollY;
+  const next = Math.max(0, Math.min(limit, origin + distance));
+  if (next === origin && !scrollFrame) return;
+  event.preventDefault();
+  scrollTarget = next;
+  if (scrollFrame) return;
+  scrollPosition = scrollY;
+  lastFrame = performance.now();
+  scrollFrame = requestAnimationFrame(advanceWheel);
+}, {passive:false});
+for (const event of ['pointerdown','keydown','hashchange']) window.addEventListener(event, stopWheel);
+reducedMotion.addEventListener('change', stopWheel);
+
+document.querySelector('.exit-preview').addEventListener('click', event => {
+  event.preventDefault();
+  sessionStorage.removeItem('candy.demo');
+  location.replace('login.html');
+});
+
+const settings = document.querySelector('#settings');
+const quiet = document.querySelector('#quiet');
+const summaries = document.querySelector('#summary-toggle');
+try {
+  quiet.checked = localStorage.getItem('candy.quiet') === 'true';
+  summaries.checked = localStorage.getItem('candy.summaries') !== 'false';
+} catch { summaries.checked = true; }
+function applySettings() {
+  document.documentElement.classList.toggle('quiet', quiet.checked);
+  document.querySelector('.synopsis').hidden = !summaries.checked;
+  stopWheel();
+}
+applySettings();
+settings.onchange = () => {
+  applySettings();
+  try {
+    localStorage.setItem('candy.quiet', String(quiet.checked));
+    localStorage.setItem('candy.summaries', String(summaries.checked));
+  } catch {}
+};
+const confirmDelete = document.querySelector('#confirm-delete');
+const deleteButton = document.querySelector('#delete-profile');
+document.querySelector('.settings-trigger').onclick = () => settings.showModal();
+settings.querySelector('.close').onclick = () => settings.close();
+settings.onclose = () => { confirmDelete.hidden = true; deleteButton.hidden = false; };
+deleteButton.onclick = () => {
+  deleteButton.hidden = true;
+  confirmDelete.hidden = false;
+  document.querySelector('#cancel-delete').focus();
+};
+document.querySelector('#cancel-delete').onclick = () => {
+  confirmDelete.hidden = true;
+  deleteButton.hidden = false;
+  deleteButton.focus();
+};
+document.querySelector('#erase').onclick = () => {
+  for (const key of ['candy.minha-lista', 'candy.quiet', 'candy.summaries']) localStorage.removeItem(key);
+  sessionStorage.removeItem('candy.demo');
+  location.replace('login.html');
+};

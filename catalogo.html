@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <script>
+    function checkEntry() {
+      let entered = false;
+      try { entered = sessionStorage.getItem('candy.demo') === '1'; } catch {}
+      if (entered) return;
+      document.documentElement.style.display = 'none';
+      location.replace('login.html' + location.hash);
+    }
+    checkEntry();
+    addEventListener('pageshow', checkEntry);
+  </script>
+  <noscript><meta http-equiv="refresh" content="0;url=login.html"><style>body{display:none}</style></noscript>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101113">
+  <title>Início — Candy</title>
+  <link rel="stylesheet" href="catalogo.css?v=6">
+  <script src="catalogo.js?v=5" type="module"></script>
+</head>
+<body>
+  <header>
+    <a class="mark" href="#inicio" aria-label="Candy — início"><svg aria-hidden="true" viewBox="0 0 44 36" fill="currentColor"><path d="M10 2h15l-8 9H9a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h14l-8 9H9A9 9 0 0 1 0 25V12C0 6.5 4 2 10 2Z"/><path d="m28 2 12 0-15 17H13z"/></svg></a>
+    <a class="brand" href="#inicio">Candy</a>
+    <button class="settings-trigger" aria-haspopup="dialog" aria-controls="settings">Configurações</button>
+    <nav aria-label="Catálogo"><span class="bubble" aria-hidden="true"></span><a href="#inicio">Início</a><a href="#filmes">Filmes</a><a href="#series">Séries</a><a href="#lista">Minha lista</a></nav>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="feature">
+      <img class="hero-art" src="https://images.metahub.space/background/medium/tt0816692/img" alt="" fetchpriority="high">
+      <div class="hero-copy">
+        <p class="meta">Filme em destaque <i></i> 2014 <i></i> 2h 49min</p>
+        <h1 id="feature">Interestelar</h1>
+        <p class="synopsis">Cooper deixa a filha na Terra e atravessa um buraco de minhoca em busca de um novo lar para a humanidade.</p>
+        <button id="feature-info" type="button">Mais informações</button> <button id="feature-save" type="button"></button>
+      </div>
+    </section>
+    <div id="collections"></div>
+  </main>
+  <dialog id="details">
+    <button class="close" aria-label="Fechar detalhes" autofocus>×</button>
+    <img id="detail-art" alt="">
+    <div class="detail-body"><p class="meta" id="detail-meta"></p><h2 id="detail-title"></h2><p id="detail-copy"></p><button id="detail-save" type="button"></button></div>
+  </dialog>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <button class="close" aria-label="Fechar configurações" autofocus>×</button>
+    <h2 id="settings-title">Configurações</h2>
+    <h3>Experiência</h3>
+    <label class="setting"><span>Reduzir movimento<small>Desativa animações. A preferência do dispositivo também é respeitada.</small></span><input id="quiet" type="checkbox"></label>
+    <label class="setting"><span>Mostrar sinopse no destaque</span><input id="summary-toggle" type="checkbox"></label>
+    <h3>Conta</h3><a class="exit-preview" href="login.html">Sair</a>
+    <p>Você está usando um perfil de teste neste navegador.</p>
+    <button id="delete-profile">Excluir minha conta de teste</button>
+    <div id="confirm-delete" hidden><p>Excluir sua lista e preferências deste navegador e encerrar a sessão? Essa ação é permanente.</p>
+    <button id="cancel-delete">Cancelar</button> <button id="erase">Confirmar exclusão</button></div>
+  </dialog>
+</body>
+</html>
