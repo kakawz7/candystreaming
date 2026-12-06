@@ -251,7 +251,8 @@ async function prepareMedia(item){
     watch.hidden=!media.player;
     watch.onclick=()=>{
       const frame=document.createElement('iframe');
-      frame.title=item.name;frame.allowFullscreen=true;frame.referrerPolicy='no-referrer';
+      frame.title=item.name;frame.allowFullscreen=true;frame.referrerPolicy='strict-origin';
+      frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
       frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');
       frame.style.cssText='width:100%;aspect-ratio:16/9;border:0';
       frame.src=media.player;player.replaceChildren(frame);
