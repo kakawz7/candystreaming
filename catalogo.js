@@ -43,6 +43,7 @@ function details(item) {
   dialog.querySelector('#detail-copy').textContent = item.description;
   saveLabel(detailSave, item);
   dialog.showModal();
+  prepareMedia(item);
 }
 dialog.setAttribute('aria-labelledby','detail-title');
 dialog.querySelector('.close').onclick = () => dialog.close();
@@ -228,3 +229,34 @@ document.querySelector('#erase').onclick = () => {
   for (const key of ['candy.quiet', 'candy.summaries']) localStorage.removeItem(key);
   location.reload();
 };
+
+const watch=document.querySelector('#watch'), player=document.querySelector('#player');
+const episodes=document.querySelector('#episode-fields'), rating=document.querySelector('#rating');
+let mediaRequest=0;
+async function prepareMedia(item){
+  const request=++mediaRequest;
+  player.replaceChildren(); watch.hidden=true; rating.textContent='';
+  const series=item.type==='Série';
+  episodes.hidden=!series;
+  const [season,episode]=episodes.querySelectorAll('input');
+  if(!season.checkValidity()||!episode.checkValidity())return;
+  try {
+    const params=new URLSearchParams({id:item.id,type:series?'tv':'movie',season:season.value||'1',episode:episode.value||'1'});
+    const response=await fetch('/api/media?'+params);
+    if(!response.ok)return;
+    const media=await response.json();
+    if(request!==mediaRequest||!dialog.open)return;
+    if(media.description)document.querySelector('#detail-copy').textContent=media.description;
+    if(media.rating)rating.textContent='IMDb · '+media.rating+'/10';
+    watch.hidden=!media.player;
+    watch.onclick=()=>{
+      const frame=document.createElement('iframe');
+      frame.title=item.name;frame.allowFullscreen=true;frame.referrerPolicy='no-referrer';
+      frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');
+      frame.style.cssText='width:100%;aspect-ratio:16/9;border:0';
+      frame.src=media.player;player.replaceChildren(frame);
+    };
+  }catch{}
+}
+episodes.onchange=()=>prepareMedia(selected);
+dialog.addEventListener('close',()=>{mediaRequest++;player.replaceChildren();for(const field of episodes.querySelectorAll('input'))field.value='1';});

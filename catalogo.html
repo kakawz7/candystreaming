@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#101113">
   <title>Início — Candy</title>
   <link rel="stylesheet" href="catalogo.css?v=6">
-  <script src="catalogo.js?v=7" type="module"></script>
+  <script src="catalogo.js?v=8" type="module"></script>
 </head>
 <body>
   <header>
@@ -32,7 +32,7 @@
   <dialog id="details">
     <button class="close" aria-label="Fechar detalhes" autofocus>×</button>
     <img id="detail-art" alt="">
-    <div class="detail-body"><p class="meta" id="detail-meta"></p><h2 id="detail-title"></h2><p id="detail-copy"></p><button id="detail-save" type="button"></button></div>
+    <div class="detail-body"><p class="meta" id="detail-meta"></p><h2 id="detail-title"></h2><p id="detail-copy"></p><p id="rating"></p><div id="episode-fields" hidden><label>Temporada <input type="number" min="1" max="9999" value="1"></label> <label>Episódio <input type="number" min="1" max="9999" value="1"></label></div><button id="watch" hidden>Assistir</button><div id="player"></div><button id="detail-save" type="button"></button></div>
   </dialog>
   <dialog id="settings" aria-labelledby="settings-title">
     <button class="close" aria-label="Fechar configurações" autofocus>×</button>

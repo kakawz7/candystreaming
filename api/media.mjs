@@ -1,0 +1,34 @@
+const imdb=/^tt\d{7,10}$/;
+export default async function handler(req,res) {
+  if(req.method!=='GET') return res.status(405).end();
+  const {id,type,season='1',episode='1'}=req.query;
+  if(!imdb.test(id)||!['movie','tv'].includes(type)) return res.status(400).end();
+  const result={};
+  const fetchJson=async(url,options={})=>{
+    const response=await fetch(url,{...options,signal:AbortSignal.timeout(4500)});
+    if(!response.ok) throw Error('provider unavailable');
+    return response.json();
+  };
+  const template=type==='movie'?process.env.SUPERFLIX_MOVIE_URL:process.env.SUPERFLIX_SERIES_URL;
+  await Promise.allSettled([
+    (async()=>{
+      if(!process.env.TMDB_READ_TOKEN)return;
+      const data=await fetchJson('https://api.themoviedb.org/3/find/'+id+'?external_source=imdb_id&language=pt-BR',{headers:{Authorization:'Bearer '+process.env.TMDB_READ_TOKEN}});
+      const item=(type==='movie'?data.movie_results:data.tv_results)?.[0];
+      if(item){result.tmdb=item.id;result.description=item.overview;result.name=item.title||item.name;}
+    })(),
+    (async()=>{
+      if(!process.env.OMDB_API_KEY)return;
+      const data=await fetchJson('https://www.omdbapi.com/?i='+id+'&apikey='+encodeURIComponent(process.env.OMDB_API_KEY));
+      if(data.imdbRating && data.imdbRating!=='N/A')result.rating=data.imdbRating;
+    })()
+  ]);
+  if(template && /^\d{1,4}$/.test(season)&&/^\d{1,4}$/.test(episode)&&(!template.includes('{tmdb}')||result.tmdb)){
+    try{
+      const url=new URL(template.replaceAll('{imdb}',id).replaceAll('{tmdb}',String(result.tmdb)).replaceAll('{season}',season).replaceAll('{episode}',episode));
+      if(url.protocol==='https:'&&!url.username&&!url.password)result.player=url.href;
+    }catch{}
+  }
+  res.setHeader('Cache-Control','public, s-maxage=300');
+  res.status(200).json(result);
+}
