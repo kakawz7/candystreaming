@@ -6,14 +6,16 @@ export default async function handler(req,res) {
   const result={};
   const fetchJson=async(url,options={})=>{
     const response=await fetch(url,{...options,signal:AbortSignal.timeout(4500)});
-    if(!response.ok) throw Error('provider unavailable');
+    if(!response.ok) throw Object.assign(Error('provider unavailable'),{status:response.status});
     return response.json();
   };
   const template=type==='movie'?process.env.SUPERFLIX_MOVIE_URL:process.env.SUPERFLIX_SERIES_URL;
   await Promise.allSettled([
     (async()=>{
-      if(!process.env.TMDB_READ_TOKEN)return;
-      const data=await fetchJson('https://api.themoviedb.org/3/find/'+id+'?external_source=imdb_id&language=pt-BR',{headers:{Authorization:'Bearer '+process.env.TMDB_READ_TOKEN}});
+      const token=(process.env.TMDB_READ_TOKEN||'').trim().replace(/^Bearer\s+/i,'');
+      if(!token){result.tmdbStatus='unconfigured';return;}
+      const data=await fetchJson('https://api.themoviedb.org/3/find/'+id+'?external_source=imdb_id&language=pt-BR',{headers:{Authorization:'Bearer '+token}}).catch(error=>{result.tmdbStatus=error.status||'unreachable';return null;});
+      if(!data)return;
       const item=(type==='movie'?data.movie_results:data.tv_results)?.[0];
       if(item){result.tmdb=item.id;result.description=item.overview;result.name=item.title||item.name;}
     })(),
