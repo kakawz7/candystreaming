@@ -52,9 +52,15 @@ show.onclick = () => {
 
 const form=document.querySelector('#loginForm'), email=form.querySelector('#email'), submit=form.querySelector('.primary');
 const signup=document.querySelector('[data-action="O cadastro"]'), forgot=document.querySelector('[data-action="A recuperação de senha"]');
+const confirmation=document.querySelector('#confirm-password');
 let mode='login';
 function setMode(next) {
   mode=next;
+  confirmation.parentElement.hidden=next!=='signup';
+  confirmation.disabled=next!=='signup';
+  confirmation.required=next==='signup';
+  confirmation.value='';
+  forgot.hidden=next!=='login';
   const labels={login:'Entrar',signup:'Criar conta',reset:'Enviar link',update:'Salvar nova senha'};
   document.querySelector('#title').textContent=submit.textContent=labels[next];
   email.required=next!=='update'; email.disabled=next==='update';
@@ -69,7 +75,13 @@ forgot.onclick=()=>setMode('reset');
 client.auth.onAuthStateChange(event=>{if(event==='PASSWORD_RECOVERY')setMode('update');});
 if(new URLSearchParams(location.hash.slice(1)).get('type')==='recovery')setMode('update');
 form.onsubmit=async e=>{
-  e.preventDefault(); submit.disabled=true;
+  e.preventDefault();
+  if(mode==='signup' && confirmation.value!==password.value){
+    feedback.textContent='As senhas precisam ser iguais.';
+    confirmation.focus();
+    return;
+  }
+  submit.disabled=true;
   const credentials={email:email.value.trim(),password:password.value};
   try {
     let result;

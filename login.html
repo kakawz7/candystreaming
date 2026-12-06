@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#141214">
   <title>Entrar — Candy</title>
   <link rel="stylesheet" href="style.css?v=2">
-  <script src="app.js?v=6" type="module"></script>
+  <script src="app.js?v=7" type="module"></script>
   <script>try { if (localStorage.getItem('candy.quiet') === 'true') document.documentElement.classList.add('quiet'); } catch {}</script>
   <style>.quiet .wall { animation:none; transform:translate(-50%, -50%) rotate(-6deg); }</style>
 </head>
@@ -21,6 +21,7 @@
         <input id="email" type="email" autocomplete="email" placeholder="seu@email.com" required>
         <div class="label-row"><label for="password">Senha</label><button type="button" class="link" data-action="A recuperação de senha">Esqueceu a senha?</button></div>
         <div class="password-wrap"><input id="password" type="password" autocomplete="current-password" placeholder="Digite sua senha" required><button type="button" id="show" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="20" height="20"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></div>
+        <div hidden><label class="label-row" for="confirm-password">Confirmar senha</label><input id="confirm-password" type="password" autocomplete="new-password" placeholder="Repita sua senha" disabled></div>
         <button class="primary" type="submit">Entrar</button>
       </form>
       
