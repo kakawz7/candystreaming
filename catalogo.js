@@ -289,8 +289,8 @@ async function prepareMedia(item){
     if(media.backdrop)document.body.style.setProperty('--scene','url('+media.backdrop+')');
     if(media.description)document.querySelector('#detail-copy').textContent=media.description;
     if(media.rating)rating.textContent='IMDb · '+media.rating+'/10';
-    watch.hidden=!media.player;
-    if(!media.player)rating.textContent+=' · Reprodução indisponível';
+    watch.hidden=!(media.video||media.player);
+    if(!(media.video||media.player))rating.textContent+=' · Reprodução indisponível';
     watch.onclick=()=>{
       const route='/watch/'+(series?'tv':'movie')+'/'+item.id;
       location.assign(series?route+'/'+params.get('season')+'/'+params.get('episode'):route);

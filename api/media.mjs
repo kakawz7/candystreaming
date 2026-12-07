@@ -1,9 +1,22 @@
 const imdb=/^tt\d{7,10}$/;
+function directVideo(key) {
+  try {
+    const sources = JSON.parse(process.env.CANDY_VIDEO_SOURCES || '{}');
+    if (!Object.hasOwn(sources, key) || typeof sources[key] !== 'string') return;
+    const url = new URL(sources[key]);
+    if (url.protocol === 'https:' && !url.username && !url.password && /\.(mp4|webm)$/i.test(url.pathname)) return url.href;
+  } catch {}
+}
 export default async function handler(req,res) {
   if(req.method!=='GET') return res.status(405).end();
   const {id,type,season='1',episode='1'}=req.query;
-  if(!imdb.test(id)||!['movie','tv'].includes(type)) return res.status(400).end();
+  if(typeof id!=='string'||!imdb.test(id)||!['movie','tv'].includes(type)) return res.status(400).end();
   const result={};
+  if(type==='movie'||[season,episode].every(value=>typeof value==='string'&&/^\d{1,4}$/.test(value))){
+    const key=type==='movie'?id:[id,Number(season),Number(episode)].join('/');
+    const video=directVideo(key);
+    if(video)result.video=video;
+  }
   const fetchJson=async(url,options={})=>{
     const response=await fetch(url,{...options,signal:AbortSignal.timeout(4500)});
     if(!response.ok) throw Object.assign(Error('provider unavailable'),{status:response.status});
@@ -25,7 +38,7 @@ export default async function handler(req,res) {
       if(data.imdbRating && data.imdbRating!=='N/A')result.rating=data.imdbRating;
     })()
   ]);
-  if(template && /^\d{1,4}$/.test(season)&&/^\d{1,4}$/.test(episode)&&(!template.includes('{tmdb}')||result.tmdb)){
+  if(!result.video && template && /^\d{1,4}$/.test(season)&&/^\d{1,4}$/.test(episode)&&(!template.includes('{tmdb}')||result.tmdb)){
     try{
       const url=new URL(template.replaceAll('{imdb}',id).replaceAll('{tmdb}',String(result.tmdb)).replaceAll('{season}',season).replaceAll('{episode}',episode));
       if(url.protocol==='https:'&&!url.username&&!url.password)result.player=url.href;

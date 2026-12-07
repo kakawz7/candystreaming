@@ -43,6 +43,21 @@ async function start(){
         status.textContent='';
       };
     }
+    if(media.video){
+      const video=document.createElement('video');
+      video.controls=true;
+      video.playsInline=true;
+      video.preload='metadata';
+      video.setAttribute('aria-label','Vídeo de '+title);
+      if(media.backdrop)video.poster=media.backdrop;
+      video.addEventListener('error',()=>{
+        if(current===generation&&video.isConnected)status.textContent='O arquivo de vídeo está indisponível. Tente recarregar o player.';
+      });
+      video.src=media.video;
+      screen.replaceChildren(video);
+      status.textContent='';
+      return;
+    }
     if(!media.player)throw Error('O provedor não disponibilizou um player para este título.');
     const playerUrl = new URL(media.player);
     if (playerUrl.protocol !== 'https:' || playerUrl.origin === location.origin) {
