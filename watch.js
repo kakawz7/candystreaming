@@ -6,6 +6,8 @@ let generation=0;
 async function start(){
   const current=++generation;
   screen.replaceChildren();
+  const external=document.querySelector('#external');
+  external.hidden=true;external.removeAttribute('href');
   try{
     if(!match)throw Error('Endereço de reprodução inválido.');
     const [,type,id,season='1',episode='1']=match;
@@ -17,11 +19,20 @@ async function start(){
     if(!response.ok)throw Error('Falha ao consultar o player.');
     const media=await response.json();
     if(current!==generation)return;
-    if(!media.player)throw Error('O provedor não disponibilizou um player para este título.');
+
     const title=media.name||'Assistir';
     document.querySelector('h1').textContent=title;
     document.title=title+' — Candy';
-    status.textContent=type==='tv'?'Temporada '+season+' · Episódio '+episode:'';
+    if(media.backdrop)document.body.style.setProperty('--scene','url('+media.backdrop+')');
+    document.querySelector('#meta').textContent=[type==='tv'?'Temporada '+season+' · Episódio '+episode:'Filme',media.rating?'IMDb '+media.rating+'/10':''].filter(Boolean).join('  ·  ');
+    if(type==='tv'){
+      document.querySelector('#episodes').hidden=false;
+      document.querySelector('#s').value=season;
+      document.querySelector('#e').value=episode;
+    }
+    if(!media.player)throw Error('O provedor não disponibilizou um player para este título.');
+    external.href=media.player;external.hidden=false;
+    status.textContent='';
     const frame=document.createElement('iframe');
     frame.title='Player de '+title; frame.allowFullscreen=true; frame.referrerPolicy='strict-origin';
     frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
@@ -32,3 +43,10 @@ async function start(){
 client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT') location.replace('/login.html');});
 document.querySelector('#retry').onclick=start;
 start();
+const theater=document.querySelector('#theater'),full=document.querySelector('#full');
+full.hidden=!document.fullscreenEnabled;
+full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await theater.requestFullscreen();}catch{full.hidden=true;}};
+document.querySelector('#episodes').onsubmit=event=>{
+  event.preventDefault();
+  location.assign('/watch/tv/'+match[2]+'/'+document.querySelector('#s').value+'/'+document.querySelector('#e').value);
+};
