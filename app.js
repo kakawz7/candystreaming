@@ -1,45 +1,21 @@
 import {client,loginUrl} from './auth.js';
-const posters = [
-  ['Interstellar', 'tt0816692'],
-  ['Stranger Things', 'tt4574334'],
-  ['Jurassic Park', 'tt0107290'],
-  ['The End of the F***ing World', 'assets/the-end.webp'],
-  ['Spider-Man: Into the Spider-Verse', 'tt4633694'],
-  ['The Mandalorian', 'tt8111088'],
-  ['Wednesday', 'tt13443470'],
-  ['Back to the Future', 'tt0088763'],
-  ['The Dark Knight', 'tt0468569'],
-  ['Avatar', 'tt0499549'],
-  ['The Mentalist', 'tt1196946'],
-  ['Spirited Away', 'tt0245429'],
-  ['The Matrix', 'tt0133093'],
-  ['Barbie', 'tt1517268'],
-  ['Inception', 'tt1375666'],
-  ['Dexter', 'assets/dexter.webp'],
-  ['The Fellowship of the Ring', 'tt0120737'],
-  ['Dune', 'tt1160419'],
-  ['The Last of Us', 'tt3581920'],
-  ['I Am Not Okay with This', 'assets/not-okay.webp'],
-  ['Toy Story', 'tt0114709'],
-  ['Harry Potter and the Sorcerer’s Stone', 'tt0241527'],
-  ['The Truman Show', 'tt0120382'],
-  ['Guardians of the Galaxy', 'tt2015381']
-];
-const wall = document.querySelector('#posters');
-for (const [title, source] of posters) {
-  const tile = document.createElement('div');
-  tile.className = 'poster';
-  const image = new Image();
-  image.alt = '';
-  image.decoding = 'async';
-  image.addEventListener('error', () => {
-    tile.textContent = title;
-  }, { once: true });
-  image.src = source.startsWith('assets/') ? source :
-    'https://images.metahub.space/poster/small/' + source + '/img';
-  tile.append(image);
-  wall.append(tile);
+async function loadPosters(){
+  const response=await fetch('/api/colecoes');
+  if(!response.ok)return;
+  const {weekly=[],series=[],rated=[]}=await response.json();
+  const seen=new Set(),wall=document.querySelector('#posters');
+  const items=weekly.flatMap((item,i)=>[item,series[i]]).concat(series,rated);
+  for(const item of items){
+    if(!item?.poster||seen.has(item.poster))continue;
+    seen.add(item.poster);
+    const tile=document.createElement('div');tile.className='poster';
+    const image=new Image();image.alt='';image.decoding='async';
+    image.onerror=()=>{tile.textContent=item.name;};
+    image.src=item.poster;tile.append(image);wall.append(tile);
+    if(seen.size===24)break;
+  }
 }
+loadPosters().catch(()=>{});
 const feedback = document.querySelector('#feedback');
 const password = document.querySelector('#password');
 const show = document.querySelector('#show');

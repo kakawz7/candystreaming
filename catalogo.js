@@ -4,7 +4,7 @@ if(!user){location.replace('login.html');throw new Error('Sessão necessária');
 client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(session&&session.user.id!==user.id))location.replace('login.html');});
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 document.documentElement.classList.add('authenticated');
-import { titles } from './catalogo-dados.js';
+import { titles } from './catalogo-dados.js?v=2';
 
 const sections = document.querySelector('#collections');
 const hero = document.querySelector('.hero');
@@ -42,11 +42,11 @@ function details(item) {
 }
 function showTitle(item) {
   document.body.classList.add('title-page');
-  document.body.style.setProperty('--scene','url(https://images.metahub.space/background/medium/'+item.id+'/img)');
+  if(item.backdrop)document.body.style.setProperty('--scene','url('+item.backdrop+')');
   document.title=item.name+' — Candy';
   document.querySelector('#imdb-link').href='https://www.imdb.com/title/'+item.id+'/';
   selected = item;
-  dialog.querySelector('#detail-art').src = item.poster;
+  posterImage(dialog.querySelector('#detail-art'),item.poster);
   dialog.querySelector('#detail-meta').textContent = [item.type, item.year, item.genre].join('  ·  ');
   dialog.querySelector('#detail-title').textContent = item.name;
   dialog.querySelector('#detail-copy').textContent = item.description;
@@ -68,6 +68,11 @@ dialog.addEventListener('close', () => {
 detailSave.onclick = () => toggle(selected);
 featureSave.onclick = () => toggle(titles[0]);
 
+function posterImage(img,url){
+  img.onerror=()=>{img.onerror=null;img.src='assets/capa-indisponivel.svg';};
+  img.src=url||'assets/capa-indisponivel.svg';
+}
+let collectionMessage='Carregando catálogo…';
 let collectionsData;
 function shelf(label, items, route, home) {
   const section = document.createElement('section');
@@ -78,7 +83,7 @@ function shelf(label, items, route, home) {
   title.textContent = label;
   heading.append(title);
   const ranked=items.some(item=>item.key&&!item.id);
-  if(ranked){
+  if(ranked && home){
     section.classList.add('discovery');
     const controls=document.createElement('div');controls.className='rail-controls';
     for(const [direction,text] of [[-1,'‹'],[1,'›']]){
@@ -104,7 +109,7 @@ function shelf(label, items, route, home) {
     card.setAttribute('aria-label','Ver detalhes de ' + item.name);
     const img = new Image();
     img.loading = 'lazy';
-    img.src = item.poster;
+    posterImage(img,item.poster);
     img.alt = '';
     const name = document.createElement('strong');
     name.textContent = item.name;
@@ -115,7 +120,7 @@ function shelf(label, items, route, home) {
       if(!ranked)return details(item);
       card.disabled=true;
       try{
-        const {id}=await query({kind:'movie',id:item.key});
+        const {id}=await query({kind:item.kind,id:item.key});
         if(!id)throw Error();
         details({...item,id});
       }catch{meta.textContent='Ficha indisponível. Tente novamente.';}
@@ -168,8 +173,9 @@ function render() {
     shelf('Filmes em alta na semana',collectionsData.weekly,null,true);
     shelf('Mais bem avaliados',collectionsData.rated,null,true);
   }
-  if ((home && !collectionsData) || route === 'filmes') shelf('Filmes', titles.filter(t => t.type === 'Filme'), 'filmes', home);
-  if (home || route === 'series') shelf('Séries', titles.filter(t => t.type === 'Série'), 'series', home);
+  if(collectionsData && route==='filmes')shelf('Filmes',Array.from(new Map([...collectionsData.weekly,...collectionsData.rated].map(t=>[t.key,t])).values()),'filmes',false);
+  if(collectionsData && (home||route==='series'))shelf('Séries',collectionsData.series,'series',home);
+  if(!collectionsData && route!=='lista')sections.textContent=collectionMessage;
   if (route === 'lista') shelf('Minha lista', titles.filter(t => saved.has(t.id)), 'lista', false);
 }
 addEventListener('hashchange', () => { if (dialog.open) dialog.close(); render(); window.scrollTo(0,0); });
@@ -319,7 +325,7 @@ function updateSearch(){
       status.textContent=rows.length?'':'Nenhum título encontrado.';
       for(const item of rows){
         const card=document.createElement('button');card.className='card';
-        const img=new Image();img.alt='';if(item.poster)img.src=item.poster;
+        const img=new Image();img.alt='';posterImage(img,item.poster);
         const name=document.createElement('strong');name.textContent=item.name;
         const meta=document.createElement('span');meta.textContent=[item.type,item.year].filter(Boolean).join(' · ');
         card.append(img,name,meta);grid.append(card);
@@ -366,8 +372,8 @@ if(titleId){
 if(titleId && selected){for(const a of document.querySelectorAll('header a[href^="#"]'))a.href='catalogo.html'+a.hash;}
 if(!titleId){
   fetch('/api/colecoes').then(response=>response.ok?response.json():null).then(data=>{
-    if(!data?.weekly?.length||!data?.rated?.length)return;
+    if(!data?.series?.length)throw Error();
     collectionsData=data;
-    if(!location.hash||location.hash==='#inicio')render();
-  }).catch(()=>{});
+    render();
+  }).catch(()=>{collectionMessage='Não foi possível carregar o catálogo agora.';render();});
 }
