@@ -31,6 +31,15 @@ export default async function handler(req,res) {
       if(url.protocol==='https:'&&!url.username&&!url.password)result.player=url.href;
     }catch{}
   }
+  if(req.query.trailer==='1' && result.tmdb){
+    const token=(process.env.TMDB_READ_TOKEN||'').trim().replace(/^Bearer\s+/i,'');
+    const path='https://api.themoviedb.org/3/'+type+'/'+result.tmdb+'/videos?language=';
+    const options={headers:{Authorization:'Bearer '+token}};
+    const localized=await Promise.allSettled(['pt-BR','en-US'].map(language=>fetchJson(path+language,options)));
+    const videos=localized.flatMap(response=>response.status==='fulfilled'?response.value.results||[]:[]);
+    const trailer=videos.find(video=>video.official&&video.site==='YouTube'&&video.type==='Trailer'&&/^[\w-]{11}$/.test(video.key));
+    if(trailer)result.trailer=trailer.key;
+  }
   res.setHeader('Cache-Control','public, s-maxage=300');
   res.status(200).json(result);
 }

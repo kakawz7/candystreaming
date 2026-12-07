@@ -2,10 +2,12 @@ import {client} from '/auth.js';
 const status=document.querySelector('#status');
 const screen=document.querySelector('#screen');
 const match=location.pathname.match(/^\/watch\/(movie|tv)\/(tt\d{7,10})(?:\/(\d{1,4})\/(\d{1,4}))?\/?$/);
+const trailerButton=document.querySelector('#trailer');
 let generation=0;
 async function start(){
   const current=++generation;
   screen.replaceChildren();
+  trailerButton.hidden=true;
   try{
     if(!match)throw Error('Endereço de reprodução inválido.');
     const [,type,id,season='1',episode='1']=match;
@@ -13,7 +15,7 @@ async function start(){
     if(!user){location.replace('/login.html');return;}
     document.querySelector('#back').href='/catalogo.html?titulo='+id;
     status.textContent='Carregando player…';
-    const response=await fetch('/api/media?'+new URLSearchParams({type,id,season,episode}));
+    const response=await fetch('/api/media?'+new URLSearchParams({type,id,season,episode,trailer:'1'}));
     if(!response.ok)throw Error('Falha ao consultar o player.');
     const media=await response.json();
     if(current!==generation)return;
@@ -27,6 +29,19 @@ async function start(){
       document.querySelector('#episodes').hidden=false;
       document.querySelector('#s').value=season;
       document.querySelector('#e').value=episode;
+    }
+    if(/^[\w-]{11}$/.test(media.trailer||'')){
+      trailerButton.hidden=false;
+      trailerButton.onclick=()=>{
+        const preview=document.createElement('iframe');
+        preview.title='Trailer de '+title;
+        preview.referrerPolicy='strict-origin-when-cross-origin';
+        preview.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+        preview.allowFullscreen=true;
+        preview.src='https://www.youtube-nocookie.com/embed/'+media.trailer;
+        screen.replaceChildren(preview);
+        status.textContent='';
+      };
     }
     if(!media.player)throw Error('O provedor não disponibilizou um player para este título.');
     const playerUrl = new URL(media.player);
