@@ -377,3 +377,19 @@ if(!titleId){
     render();
   }).catch(()=>{collectionMessage='Não foi possível carregar o catálogo agora.';render();});
 }
+const findBox=document.querySelector('.find-box');
+const findToggle=document.querySelector('#find-toggle');
+function setFindOpen(open){
+  findBox.classList.toggle('open',open);
+  findToggle.setAttribute('aria-expanded',String(open));
+  search.disabled=!open;
+  if(open)search.focus({preventScroll:true});
+  else {search.value='';updateSearch();}
+}
+findToggle.onclick=()=>setFindOpen(search.disabled);
+findBox.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.preventDefault();setFindOpen(false);findToggle.focus();}
+});
+findBox.addEventListener('focusout',event=>{
+  if(!findBox.contains(event.relatedTarget)&&!search.value)setFindOpen(false);
+});

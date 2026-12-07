@@ -7,15 +7,16 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#101113">
   <title>Início — Candy</title>
-  <link rel="stylesheet" href="catalogo.css?v=16">
-  <script src="catalogo.js?v=17" type="module"></script>
+  <link rel="stylesheet" href="catalogo.css?v=18">
+  <script src="catalogo.js?v=18" type="module"></script>
 <link rel="stylesheet" href="titulo.css?v=2">
 </head>
 <body>
   <header>
-    <a class="mark" href="#inicio" aria-label="Candy — início"><svg aria-hidden="true" viewBox="0 0 44 36" fill="currentColor"><path d="M10 2h15l-8 9H9a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h14l-8 9H9A9 9 0 0 1 0 25V12C0 6.5 4 2 10 2Z"/><path d="m28 2 12 0-15 17H13z"/></svg></a>
-    <a class="brand" href="#inicio">Candy</a>
-    <input type="search" id="search" maxlength="100" aria-label="Pesquisar filmes e séries" placeholder="Pesquisar filmes e séries"><button class="settings-trigger" aria-haspopup="dialog" aria-controls="settings">Configurações</button>
+    <a class="mark candy-mark" href="#inicio" aria-label="Candy — início"><svg aria-hidden="true" viewBox="0 0 56 40" fill="none"><g transform="rotate(-23 28 20)"><path d="m17 17-11-5 2 8-2 8 11-5m22-6 11-5-2 8 2 8-11-5" fill="#eb8fb2"/><rect x="15" y="9" width="26" height="22" rx="10" fill="#ffbfd6"/><path d="M20 26c6-2 6-10 11-15m-3 18c5-3 6-9 9-12" stroke="#cb6b92" stroke-width="3"/><path d="m19 15 4-3" stroke="#fff0f5" stroke-width="2" stroke-linecap="round"/></g></svg></a>
+    <div class="top-actions"><div class="find-box"><button id="find-toggle" class="round-action" aria-label="Pesquisar filmes e séries" aria-controls="search" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.7"/><path d="m16 16 5 5"/></svg></button>
+    <input type="search" id="search" maxlength="100" aria-label="Pesquisar filmes e séries" placeholder="Pesquisar filmes e séries" disabled></div>
+    <button class="settings-trigger round-action" aria-label="Configurações" aria-haspopup="dialog" aria-controls="settings"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4 1-2h4l1 2 2 1 2-.1 2 3.4-1.2 1.8v3.8l1.2 1.8-2 3.4-2-.1-2 1-1 2h-4l-1-2-2-1-2 .1-2-3.4 1.2-1.8v-3.8L3 8.3l2-3.4 2 .1Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></div>
     <nav aria-label="Catálogo"><span class="bubble" aria-hidden="true"></span><a href="#inicio">Início</a><a href="#filmes">Filmes</a><a href="#series">Séries</a><a href="#lista">Minha lista</a></nav>
   </header>
   <main id="main">
@@ -42,11 +43,15 @@
     <h3>Experiência</h3>
     <label class="setting"><span>Reduzir movimento<small>Desativa animações. A preferência do dispositivo também é respeitada.</small></span><input id="quiet" type="checkbox"></label>
     <label class="setting"><span>Mostrar sinopse no destaque</span><input id="summary-toggle" type="checkbox"></label>
-    <h3>Conta</h3><a class="exit-preview" href="login.html">Sair</a>
+    <h3>Armazenamento local</h3>
     <p>Preferências de exibição neste dispositivo.</p>
     <button id="delete-profile">Limpar preferências locais</button>
     <div id="confirm-delete" hidden><p>Limpar as preferências de exibição deste navegador?</p>
     <button id="cancel-delete">Cancelar</button> <button id="erase">Confirmar exclusão</button></div>
+    <h3>Sobre o Candy</h3>
+    <details><summary>Termos de uso</summary><p>Use o catálogo para descobrir títulos e organizar sua lista pessoal. A disponibilidade de cada vídeo depende do provedor de reprodução. Respeite os direitos das obras e as condições do serviço que fornece o vídeo.</p></details>
+    <details><summary>Créditos das APIs</summary><p><a href="https://www.themoviedb.org/">TMDB</a> fornece o catálogo, as sinopses e as imagens. Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</p><p><a href="https://www.omdbapi.com/">OMDb</a> fornece as notas do IMDb. O player incorporado é fornecido pela SuperFlixAPI.</p></details>
+    <h3>Conta</h3><a class="exit-preview" href="login.html">Sair da conta</a>
   </dialog>
 </body>
 </html>
