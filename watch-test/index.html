@@ -1,0 +1,30 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100f12"><title>Assistir — Candy</title><link rel="stylesheet" href="/watch.css?v=2"><meta name="robots" content="noindex"><script type="module">
+const status = document.querySelector('#status');
+const screen = document.querySelector('#screen');
+const title = 'Teste de reprodução';
+const current = 1;
+const generation = 1;
+const media = {video: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'};
+const video=document.createElement('video');
+video.controls=true;
+video.playsInline=true;
+video.preload='metadata';
+video.setAttribute('aria-label','Vídeo de '+title);
+if(media.backdrop)video.poster=media.backdrop;
+video.addEventListener('error',()=>{
+  if(current===generation&&video.isConnected)status.textContent='O arquivo de vídeo está indisponível. Tente recarregar o player.';
+});
+video.src=media.video;
+screen.replaceChildren(video);
+status.textContent='';
+
+const theater=document.querySelector('#theater'),full=document.querySelector('#full');
+full.hidden=!document.fullscreenEnabled;
+full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await theater.requestFullscreen();}catch{full.hidden=true;}};
+
+</script></head><body>
+<header><a id="back" href="/catalogo.html">‹ Voltar à ficha</a><a href="/catalogo.html" aria-label="Candy — Início"><svg viewBox="0 0 56 40" width="42" aria-hidden="true"><g fill="#ffbbd4" transform="rotate(-23 28 20)"><path d="m17 17-11-5 2 8-2 8 11-5m22-6 11-5-2 8 2 8-11-5"/><rect x="15" y="9" width="26" height="22" rx="10"/><path d="M20 26c6-2 6-10 11-15m-3 18c5-3 6-9 9-12" stroke="#ca7392" fill="none" stroke-width="3"/></g></svg></a></header>
+<main><section id="theater" aria-label="Área de reprodução"><div id="screen"></div><p id="status" role="status">Carregando player…</p></section>
+<div class="info"><div><p id="meta"></p><h1>Teste de reprodução</h1></div><div class="controls"><button id="full" type="button">⛶ Tela cheia</button><button id="trailer" type="button" hidden>Ver trailer</button><button id="retry" type="button" onclick="location.reload()">↻ Recarregar player</button></div></div>
+<form id="episodes" hidden><label>Temporada <input id="s" type="number" min="1" max="9999" required></label><label>Episódio <input id="e" type="number" min="1" max="9999" required></label><button>Abrir episódio</button></form>
+<details><summary>O vídeo não abriu?</summary><p>Este teste usa o MP4 público da MDN. Clique em reproduzir e confira se o vídeo avança.</p></details></main></body></html>
