@@ -17,7 +17,7 @@ export default async function handler(req,res) {
       const data=await fetchJson('https://api.themoviedb.org/3/find/'+id+'?external_source=imdb_id&language=pt-BR',{headers:{Authorization:'Bearer '+token}}).catch(error=>{result.tmdbStatus=error.status||'unreachable';return null;});
       if(!data)return;
       const item=(type==='movie'?data.movie_results:data.tv_results)?.[0];
-      if(item){result.tmdb=item.id;result.description=item.overview;result.name=item.title||item.name;}
+      if(item){result.tmdb=item.id;if(item.backdrop_path)result.backdrop="https://image.tmdb.org/t/p/w1280"+item.backdrop_path;result.description=item.overview;result.name=item.title||item.name;}
     })(),
     (async()=>{
       if(!process.env.OMDB_API_KEY)return;

@@ -36,17 +36,25 @@ async function toggle(item) {
   if (dialog.open) saveLabel(detailSave, item);
 }
 function details(item) {
+  const url=new URL('catalogo.html',location.href);
+  url.searchParams.set('titulo',item.id);
+  location.assign(url);
+}
+function showTitle(item) {
+  document.body.classList.add('title-page');
+  document.title=item.name+' — Candy';
+  document.querySelector('#imdb-link').href='https://www.imdb.com/title/'+item.id+'/';
   selected = item;
   dialog.querySelector('#detail-art').src = item.poster;
   dialog.querySelector('#detail-meta').textContent = [item.type, item.year, item.genre].join('  ·  ');
   dialog.querySelector('#detail-title').textContent = item.name;
   dialog.querySelector('#detail-copy').textContent = item.description;
   saveLabel(detailSave, item);
-  dialog.showModal();
+  dialog.show();
   prepareMedia(item);
 }
 dialog.setAttribute('aria-labelledby','detail-title');
-dialog.querySelector('.close').onclick = () => dialog.close();
+dialog.querySelector('.close').onclick = () => { if(document.referrer.startsWith(location.origin+'/catalogo.html') && history.length>1)history.back();else location.assign('catalogo.html'); };
 dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
 dialog.addEventListener('close', () => {
   if (location.hash === '#lista') {
@@ -246,6 +254,7 @@ async function prepareMedia(item){
     if(!response.ok)throw Error();
     const media=await response.json();
     if(request!==mediaRequest||!dialog.open)return;
+    if(media.backdrop)document.body.style.setProperty('--scene','url('+media.backdrop+')');
     if(media.description)document.querySelector('#detail-copy').textContent=media.description;
     if(media.rating)rating.textContent='IMDb · '+media.rating+'/10';
     watch.hidden=!media.player;
@@ -316,3 +325,16 @@ async function restoreSaved(){
   if(missing.length&&location.hash==='#lista')render();
 }
 restoreSaved();
+const titleId=new URLSearchParams(location.search).get('titulo');
+if(titleId){
+  let item=titles.find(row=>row.id===titleId);
+  try{
+    if(!item && /^tt\d{7,10}$/.test(titleId)){
+      const [match]=await query({id:titleId});
+      if(match)item={...match,id:titleId};
+    }
+    if(item)showTitle(item);
+    else location.replace('catalogo.html');
+  }catch{location.replace('catalogo.html');}
+}
+if(titleId && selected){document.querySelector('.detail-body').append(document.querySelector('#imdb-link'));for(const a of document.querySelectorAll('header a[href^="#"]'))a.href='catalogo.html'+a.hash;}

@@ -1,0 +1,14 @@
+body.title-page{min-height:100svh;background:#111014;color:#fff}
+.title-page::before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(0deg,#111014 1%,#11101460 72%),linear-gradient(90deg,#111014ee,#141018af 55%,#13101663),var(--scene,none) center 28%/cover;z-index:-1}
+.title-page main,.title-page #search{display:none}
+.title-page header{position:relative;background:#15121788}
+.title-page #details[open]{position:relative;inset:auto;width:min(1400px,100%);max-width:none;height:auto;max-height:none;margin:auto;padding:clamp(58px,9vh,115px) var(--side) 115px;display:grid;grid-template-columns:clamp(150px,20vw,285px) 1fr;gap:clamp(20px,3vw,55px);align-items:end;overflow:visible;background:transparent;border:0;border-radius:0;color:inherit}
+.title-page #details .close{top:12px;left:var(--side);right:auto;width:auto;height:auto;background:transparent;color:#eee;font-size:1rem}
+.title-page #detail-art{width:100%;margin:0;align-self:end;border-radius:16px;box-shadow:0 14px 45px #0006}
+.title-page .detail-body{padding:0;max-width:850px}
+.title-page .detail-body h2{font-size:clamp(2.5rem,5.4vw,5.8rem);line-height:.98;margin:16px 0 22px;letter-spacing:-.065em;text-wrap:balance}
+.title-page #detail-copy{max-width:65ch;font-size:1.04rem;line-height:1.65}
+.title-page #rating:not(:empty){display:table;background:#f2ca57;color:#201b10;padding:6px 12px;border-radius:14px;font-size:.88rem;font-weight:700}
+#imdb-link{display:inline-block;margin:8px;font-size:.92rem;text-decoration:underline;text-underline-offset:4px}
+.title-page #player:not(:empty){grid-column:1/-1;width:100%;margin:0}
+@media(max-width:630px){.title-page #details[open]{display:block;padding-top:48px}.title-page #detail-art{width:115px;margin-bottom:20px}.title-page #player{margin-top:18px!important}}
