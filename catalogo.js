@@ -42,6 +42,7 @@ function details(item) {
 }
 function showTitle(item) {
   document.body.classList.add('title-page');
+  document.body.style.setProperty('--scene','url(https://images.metahub.space/background/medium/'+item.id+'/img)');
   document.title=item.name+' — Candy';
   document.querySelector('#imdb-link').href='https://www.imdb.com/title/'+item.id+'/';
   selected = item;
@@ -337,4 +338,4 @@ if(titleId){
     else location.replace('catalogo.html');
   }catch{location.replace('catalogo.html');}
 }
-if(titleId && selected){document.querySelector('.detail-body').append(document.querySelector('#imdb-link'));for(const a of document.querySelectorAll('header a[href^="#"]'))a.href='catalogo.html'+a.hash;}
+if(titleId && selected){for(const a of document.querySelectorAll('header a[href^="#"]'))a.href='catalogo.html'+a.hash;}
