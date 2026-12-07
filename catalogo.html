@@ -7,14 +7,14 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#101113">
   <title>Início — Candy</title>
-  <link rel="stylesheet" href="catalogo.css?v=6">
-  <script src="catalogo.js?v=8" type="module"></script>
+  <link rel="stylesheet" href="catalogo.css?v=12">
+  <script src="catalogo.js?v=12" type="module"></script>
 </head>
 <body>
   <header>
     <a class="mark" href="#inicio" aria-label="Candy — início"><svg aria-hidden="true" viewBox="0 0 44 36" fill="currentColor"><path d="M10 2h15l-8 9H9a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h14l-8 9H9A9 9 0 0 1 0 25V12C0 6.5 4 2 10 2Z"/><path d="m28 2 12 0-15 17H13z"/></svg></a>
     <a class="brand" href="#inicio">Candy</a>
-    <button class="settings-trigger" aria-haspopup="dialog" aria-controls="settings">Configurações</button>
+    <input type="search" id="search" maxlength="100" aria-label="Pesquisar filmes e séries" placeholder="Pesquisar filmes e séries"><button class="settings-trigger" aria-haspopup="dialog" aria-controls="settings">Configurações</button>
     <nav aria-label="Catálogo"><span class="bubble" aria-hidden="true"></span><a href="#inicio">Início</a><a href="#filmes">Filmes</a><a href="#series">Séries</a><a href="#lista">Minha lista</a></nav>
   </header>
   <main id="main">
@@ -27,12 +27,13 @@
         <button id="feature-info" type="button">Mais informações</button> <button id="feature-save" type="button"></button>
       </div>
     </section>
-    <div id="collections"></div>
+    <section id="results" hidden><h1>Resultados da busca</h1><p role="status"></p><div class="posters"></div></section><div id="collections"></div>
   </main>
   <dialog id="details">
     <button class="close" aria-label="Fechar detalhes" autofocus>×</button>
     <img id="detail-art" alt="">
-    <div class="detail-body"><p class="meta" id="detail-meta"></p><h2 id="detail-title"></h2><p id="detail-copy"></p><p id="rating"></p><div id="episode-fields" hidden><label>Temporada <input type="number" min="1" max="9999" value="1"></label> <label>Episódio <input type="number" min="1" max="9999" value="1"></label></div><button id="watch" hidden>Assistir</button><div id="player"></div><button id="detail-save" type="button"></button></div>
+    <div class="detail-body"><p class="meta" id="detail-meta"></p><h2 id="detail-title"></h2><p id="detail-copy"></p><p id="rating"></p><div id="episode-fields" hidden><label>Temporada <input type="number" min="1" max="9999" value="1"></label> <label>Episódio <input type="number" min="1" max="9999" value="1"></label></div><button id="watch" hidden>Assistir</button><button id="detail-save" type="button"></button></div>
+    <div id="player"></div>
   </dialog>
   <dialog id="settings" aria-labelledby="settings-title">
     <button class="close" aria-label="Fechar configurações" autofocus>×</button>

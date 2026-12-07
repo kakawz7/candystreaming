@@ -124,3 +124,18 @@ nav a[aria-current]::after { display:none; }
 #settings #erase,#settings #delete-profile { color:#ffb4bf; }
 html.quiet { scroll-behavior:auto; }
 .quiet *, .quiet *::before, .quiet *::after { animation:none!important; transition:none!important; }
+
+#search{margin-left:auto;width:clamp(140px,28vw,410px);padding:11px 17px;border:1px solid #ffffff48;border-radius:22px;background:#171519e8;color:white;font:inherit}
+.settings-trigger{margin-left:0}.searching header{position:relative;background:#161418}.searching .hero,.searching #collections{display:none}
+#results{padding:24px var(--side) 110px}.card img:not([src]){background:#332b34}
+#details{width:min(94vw,940px);border-radius:18px;background:linear-gradient(130deg,#30252e,#171619 70%);overscroll-behavior:contain}
+#details[open]{grid-template-columns:minmax(145px,26%) 1fr;align-items:start}
+#detail-art{width:calc(100% - 28px);margin:16px;border-radius:8px}
+#details .close{z-index:2}
+#watch,#detail-save{border-radius:22px;padding:11px 20px;margin:4px 6px 4px 0;font-weight:650}
+#watch{background:#ffccde;color:#24171d;border:0}#detail-save{background:#ffffff12;color:white;border:1px solid #ffffff45}
+#episode-fields label{display:inline-flex;align-items:center;gap:6px;margin:4px}
+#episode-fields input{width:4em;padding:6px;border-radius:6px}
+#player:not(:empty){grid-column:1/-1;margin:0 16px 16px;background:black;border-radius:12px;overflow:hidden}
+#player iframe{display:block}
+@media(max-width:620px){header{flex-wrap:wrap;padding-block:8px}#search{order:2;width:100%}.settings-trigger{margin-left:auto}#details[open]{grid-template-columns:1fr}#detail-art{width:82px;margin-bottom:0}}

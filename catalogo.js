@@ -243,21 +243,76 @@ async function prepareMedia(item){
   try {
     const params=new URLSearchParams({id:item.id,type:series?'tv':'movie',season:season.value||'1',episode:episode.value||'1'});
     const response=await fetch('/api/media?'+params);
-    if(!response.ok)return;
+    if(!response.ok)throw Error();
     const media=await response.json();
     if(request!==mediaRequest||!dialog.open)return;
     if(media.description)document.querySelector('#detail-copy').textContent=media.description;
     if(media.rating)rating.textContent='IMDb · '+media.rating+'/10';
     watch.hidden=!media.player;
+    if(!media.player)rating.textContent+=' · Reprodução indisponível';
     watch.onclick=()=>{
       const frame=document.createElement('iframe');
       frame.title=item.name;frame.allowFullscreen=true;frame.referrerPolicy='strict-origin';
       frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
       frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');
       frame.style.cssText='width:100%;aspect-ratio:16/9;border:0';
-      frame.src=media.player;player.replaceChildren(frame);
+      frame.src=media.player;player.replaceChildren(frame);player.scrollIntoView({block:'nearest'});
     };
-  }catch{}
+  }catch{if(request===mediaRequest)rating.textContent='Não foi possível carregar o player.';}
 }
 episodes.onchange=()=>prepareMedia(selected);
 dialog.addEventListener('close',()=>{mediaRequest++;player.replaceChildren();for(const field of episodes.querySelectorAll('input'))field.value='1';});
+
+const search=document.querySelector('#search'),results=document.querySelector('#results');
+const grid=results.querySelector('.posters'),status=results.querySelector('[role=status]');
+let timer,revision=0;
+async function query(params){
+  const response=await fetch('/api/search?'+new URLSearchParams(params));
+  if(!response.ok)throw Error();
+  return response.json();
+}
+function updateSearch(){
+  const current=++revision,q=search.value.trim();
+  clearTimeout(timer);grid.replaceChildren();results.hidden=q.length<2;
+  document.body.classList.toggle('searching',!results.hidden);
+  if(results.hidden)return;
+  status.textContent='Pesquisando…';
+  timer=setTimeout(async()=>{
+    try{
+      const rows=await query({q});
+      if(current!==revision)return;
+      status.textContent=rows.length?'':'Nenhum título encontrado.';
+      for(const item of rows){
+        const card=document.createElement('button');card.className='card';
+        const img=new Image();img.alt='';if(item.poster)img.src=item.poster;
+        const name=document.createElement('strong');name.textContent=item.name;
+        const meta=document.createElement('span');meta.textContent=[item.type,item.year].filter(Boolean).join(' · ');
+        card.append(img,name,meta);grid.append(card);
+        card.onclick=async()=>{
+          card.disabled=true;
+          try{
+            const {id}=await query({kind:item.kind,id:item.key});
+            if(current!==revision)return;
+            if(!id){status.textContent='Este título ainda não tem ficha de reprodução.';return;}
+            item.id=id;
+            if(!titles.some(t=>t.id===id))titles.push(item);
+            details(item);
+          }catch{status.textContent='Não foi possível abrir a ficha.';}finally{card.disabled=false;}
+        };
+      }
+    }catch{if(current===revision)status.textContent='Busca indisponível. Tente novamente.';}
+  },260);
+}
+search.oninput=updateSearch;
+document.querySelector('nav').addEventListener('click',()=>{search.value='';updateSearch();});
+async function restoreSaved(){
+  const missing=[...saved].filter(id=>!titles.some(t=>t.id===id));
+  for(let i=0;i<missing.length;i+=4){
+    await Promise.allSettled(missing.slice(i,i+4).map(async id=>{
+      const [item]=await query({id});
+      if(item&&!titles.some(t=>t.id===id))titles.push({...item,id});
+    }));
+  }
+  if(missing.length&&location.hash==='#lista')render();
+}
+restoreSaved();
