@@ -68,6 +68,7 @@ dialog.addEventListener('close', () => {
 detailSave.onclick = () => toggle(selected);
 featureSave.onclick = () => toggle(titles[0]);
 
+let collectionsData;
 function shelf(label, items, route, home) {
   const section = document.createElement('section');
   section.className = 'shelf';
@@ -76,7 +77,18 @@ function shelf(label, items, route, home) {
   const title = document.createElement(home ? 'h2' : 'h1');
   title.textContent = label;
   heading.append(title);
-  if (home) {
+  const ranked=items.some(item=>item.key&&!item.id);
+  if(ranked){
+    section.classList.add('discovery');
+    const controls=document.createElement('div');controls.className='rail-controls';
+    for(const [direction,text] of [[-1,'‹'],[1,'›']]){
+      const arrow=document.createElement('button');arrow.type='button';arrow.textContent=text;
+      arrow.setAttribute('aria-label',(direction<0?'Anteriores':'Próximos')+' em '+label);
+      arrow.onclick=()=>grid.scrollBy({left:direction*grid.clientWidth*.85,behavior:document.documentElement.classList.contains('quiet')||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+      controls.append(arrow);
+    }
+    heading.append(controls);
+  }else if (home) {
     const link = document.createElement('a');
     link.href = '#' + route;
     link.textContent = 'Ver ' + label.toLowerCase();
@@ -97,9 +109,18 @@ function shelf(label, items, route, home) {
     const name = document.createElement('strong');
     name.textContent = item.name;
     const meta = document.createElement('span');
-    meta.textContent = item.year + ' · ' + item.genre;
+    meta.textContent = ranked ? [item.year,item.score?'★ '+item.score.toFixed(1).replace('.',',')+' TMDB':''].filter(Boolean).join('   ·   ') : item.year + ' · ' + item.genre;
     card.append(img, name, meta);
-    card.onclick = () => details(item);
+    card.onclick = async () => {
+      if(!ranked)return details(item);
+      card.disabled=true;
+      try{
+        const {id}=await query({kind:'movie',id:item.key});
+        if(!id)throw Error();
+        details({...item,id});
+      }catch{meta.textContent='Ficha indisponível. Tente novamente.';}
+      finally{card.disabled=false;}
+    };
     grid.append(card);
   }
   section.append(grid);
@@ -143,7 +164,11 @@ function render() {
   positionBubble();
   reveal.disconnect();
   sections.replaceChildren();
-  if (home || route === 'filmes') shelf('Filmes', titles.filter(t => t.type === 'Filme'), 'filmes', home);
+  if(home && collectionsData){
+    shelf('Filmes em alta na semana',collectionsData.weekly,null,true);
+    shelf('Mais bem avaliados',collectionsData.rated,null,true);
+  }
+  if ((home && !collectionsData) || route === 'filmes') shelf('Filmes', titles.filter(t => t.type === 'Filme'), 'filmes', home);
   if (home || route === 'series') shelf('Séries', titles.filter(t => t.type === 'Série'), 'series', home);
   if (route === 'lista') shelf('Minha lista', titles.filter(t => saved.has(t.id)), 'lista', false);
 }
@@ -339,3 +364,10 @@ if(titleId){
   }catch{location.replace('catalogo.html');}
 }
 if(titleId && selected){for(const a of document.querySelectorAll('header a[href^="#"]'))a.href='catalogo.html'+a.hash;}
+if(!titleId){
+  fetch('/api/colecoes').then(response=>response.ok?response.json():null).then(data=>{
+    if(!data?.weekly?.length||!data?.rated?.length)return;
+    collectionsData=data;
+    if(!location.hash||location.hash==='#inicio')render();
+  }).catch(()=>{});
+}

@@ -139,3 +139,11 @@ html.quiet { scroll-behavior:auto; }
 #player:not(:empty){grid-column:1/-1;margin:0 16px 16px;background:black;border-radius:12px;overflow:hidden}
 #player iframe{display:block}
 @media(max-width:620px){header{flex-wrap:wrap;padding-block:8px}#search{order:2;width:100%}.settings-trigger{margin-left:auto}#details[open]{grid-template-columns:1fr}#detail-art{width:82px;margin-bottom:0}}
+
+.discovery .shelf-heading{align-items:center}
+.discovery .strip{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:clamp(140px,15.1vw,265px);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#54434e transparent;padding:5px 2px 14px}
+.discovery .card{scroll-snap-align:start}.discovery .card img{border-radius:9px}
+.discovery .card span{color:#dacbd1;font-variant-numeric:tabular-nums}
+.rail-controls{display:flex;gap:6px}.rail-controls button{background:#242126;color:#f8edf3;border:1px solid #494148;border-radius:50%;width:36px;height:36px;font-size:1.35rem;line-height:1}
+.rail-controls button:hover{background:#46323c}
+@media(max-width:650px){.discovery .strip{grid-auto-columns:40%}.discovery .shelf-heading h2{font-size:1.4rem}.rail-controls button{width:32px;height:32px}}
