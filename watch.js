@@ -6,8 +6,6 @@ let generation=0;
 async function start(){
   const current=++generation;
   screen.replaceChildren();
-  const external=document.querySelector('#external');
-  external.hidden=true;external.removeAttribute('href');
   try{
     if(!match)throw Error('Endereço de reprodução inválido.');
     const [,type,id,season='1',episode='1']=match;
@@ -31,13 +29,16 @@ async function start(){
       document.querySelector('#e').value=episode;
     }
     if(!media.player)throw Error('O provedor não disponibilizou um player para este título.');
-    external.href=media.player;external.hidden=false;
+    const playerUrl = new URL(media.player);
+    if (playerUrl.protocol !== 'https:' || playerUrl.origin === location.origin) {
+      throw Error('O endereço do player é inválido.');
+    }
     status.textContent='';
     const frame=document.createElement('iframe');
     frame.title='Player de '+title; frame.allowFullscreen=true; frame.referrerPolicy='strict-origin';
     frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
     frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation allow-popups');
-    frame.src=media.player;screen.replaceChildren(frame);
+    frame.src=playerUrl.href;screen.replaceChildren(frame);
   }catch(error){if(current===generation)status.textContent=error.message;}
 }
 client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT') location.replace('/login.html');});
