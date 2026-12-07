@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Diagnóstico de iframe — Candy</title>
+  <link rel="stylesheet" href="/watch.css?v=2">
+</head>
+<body>
+  <main>
+    <h1>Teste de reprodução em iframe</h1>
+    <p>Dentro do quadro, clique em reproduzir e confira se a imagem e o tempo do vídeo avançam.</p>
+    <section id="theater" aria-label="Área de reprodução">
+      <div id="screen">
+        <iframe
+          title="Player Candy com vídeo público da MDN"
+          src="https://candystreamingg-3in4sz15g-kakawz7.vercel.app/watch-test"
+          sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
+          referrerpolicy="strict-origin"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
