@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/watch/:path*",
+      "destination": "/watch.html"
+    }
+  ]
+}

@@ -292,12 +292,8 @@ async function prepareMedia(item){
     watch.hidden=!media.player;
     if(!media.player)rating.textContent+=' · Reprodução indisponível';
     watch.onclick=()=>{
-      const frame=document.createElement('iframe');
-      frame.title=item.name;frame.allowFullscreen=true;frame.referrerPolicy='strict-origin';
-      frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
-      frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');
-      frame.style.cssText='width:100%;aspect-ratio:16/9;border:0';
-      frame.src=media.player;player.replaceChildren(frame);player.scrollIntoView({block:'nearest'});
+      const route='/watch/'+(series?'tv':'movie')+'/'+item.id;
+      location.assign(series?route+'/'+params.get('season')+'/'+params.get('episode'):route);
     };
   }catch{if(request===mediaRequest)rating.textContent='Não foi possível carregar o player.';}
 }
