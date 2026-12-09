@@ -35,6 +35,24 @@ async function toggle(item) {
   saveLabel(featureSave, titles[0]);
   if (dialog.open) saveLabel(detailSave, item);
 }
+let releaseGlass;
+async function showGlass() {
+  if (!navigator.gpu || document.documentElement.classList.contains('quiet') ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  try {
+    const { mountGlass } = await import('./assets/candy-glass.mjs');
+    if (dialog.open && !releaseGlass) {
+      releaseGlass = mountGlass(dialog.querySelector('#glass-surface'));
+    }
+  } catch {
+    // The static title panel also works without the GPU renderer.
+  }
+}
+dialog.addEventListener('close', () => {
+  releaseGlass?.();
+  releaseGlass = undefined;
+});
+
 function details(item) {
   const url=new URL('catalogo.html',location.href);
   url.searchParams.set('titulo',item.id);
@@ -52,6 +70,7 @@ function showTitle(item) {
   dialog.querySelector('#detail-copy').textContent = item.description;
   saveLabel(detailSave, item);
   dialog.show();
+  showGlass();
   prepareMedia(item);
 }
 dialog.setAttribute('aria-labelledby','detail-title');

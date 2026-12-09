@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#141214">
   <title>Entrar — Candy</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <script src="app.js?v=9" type="module"></script>
   <script>try { if (localStorage.getItem('candy.quiet') === 'true') document.documentElement.classList.add('quiet'); } catch {}</script>
   <style>.quiet .wall { animation:none; transform:translate(-50%, -50%) rotate(-6deg); }</style>
 </head>
 <body>
   <div class="cinema" aria-hidden="true"><div class="wall" id="posters"></div></div>
-  <main>
+  <main class="entrance">
     <section class="login" aria-labelledby="title">
+      <div class="wordmark">Candy<span>.</span></div>
       <h1 id="title">Entrar</h1>
       <p class="intro">Use seu e-mail e senha para acessar o catálogo.</p>
       <form id="loginForm">
@@ -28,6 +29,7 @@
       <p class="signup">Primeira vez aqui? <button class="link" type="button" data-action="O cadastro">Criar conta</button></p>
       <p class="feedback" role="status" id="feedback"></p>
     </section>
+    <div class="triptych" aria-hidden="true"><img src="assets/not-okay.webp" alt=""><img src="assets/the-end.webp" alt=""><img src="assets/dexter.webp" alt=""></div>
   </main>
 </body>
 </html>

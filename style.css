@@ -83,3 +83,15 @@ input::placeholder { color: #a49aa2; }
 
 .guest { display:grid; place-items:center; text-decoration:none; }
 .guest:focus-visible {outline:2px solid white;outline-offset:3px;}
+
+.cinema { visibility:hidden }
+.entrance { background:#171516; color:#f2eadc; grid-template-columns:minmax(260px,.8fr) minmax(0,1.45fr); gap:6vw }
+.login { background:transparent; padding:0; max-width:26rem }
+.wordmark { font:normal clamp(4.2rem,8vw,8rem)/1 Georgia,serif; letter-spacing:-.09em; margin-bottom:1.6rem }
+.wordmark span { color:#f2a2b1 }
+.login h1 { font:600 1.5rem/1.2 Inter,sans-serif; letter-spacing:-.04em }
+.primary { background:#f2e9d9; color:#271e20; border-radius:3px }
+.triptych { display:grid; grid-template-columns:.65fr 1.5fr .65fr; gap:.65vw; width:100%; align-items:center }
+.triptych img { width:100%; height:65svh; object-fit:cover }
+.triptych img:first-child {height:47svh}.triptych img:last-child {height:54svh}
+@media(max-width:720px){.entrance{grid-template-columns:1fr;gap:2rem}.triptych img{height:33svh}.triptych img:first-child{height:23svh}.triptych img:last-child{height:27svh}}
