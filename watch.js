@@ -1,4 +1,3 @@
-import {client} from '/auth.js';
 const status=document.querySelector('#status');
 const screen=document.querySelector('#screen');
 const match=location.pathname.match(/^\/watch\/(movie|tv)\/(tt\d{7,10})(?:\/(\d{1,4})\/(\d{1,4}))?\/?$/);
@@ -11,8 +10,6 @@ async function start(){
   try{
     if(!match)throw Error('Endereço de reprodução inválido.');
     const [,type,id,season='1',episode='1']=match;
-    const {data:{user}}=await client.auth.getUser();
-    if(!user){location.replace('/login.html');return;}
     document.querySelector('#back').href='/catalogo.html?titulo='+id;
     status.textContent='Carregando player…';
     const response=await fetch('/api/media?'+new URLSearchParams({type,id,season,episode,trailer:'1'}));
@@ -71,7 +68,6 @@ async function start(){
     frame.src=playerUrl.href;screen.replaceChildren(frame);
   }catch(error){if(current===generation)status.textContent=error.message;}
 }
-client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT') location.replace('/login.html');});
 document.querySelector('#retry').onclick=start;
 start();
 const theater=document.querySelector('#theater'),full=document.querySelector('#full');

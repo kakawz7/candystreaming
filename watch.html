@@ -1,6 +1,41 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100f12"><title>Assistir — Candy</title><link rel="stylesheet" href="/watch.css?v=2"><script type="module" src="/watch.js?v=5"></script></head><body>
-<header><a id="back" href="/catalogo.html">‹ Voltar à ficha</a><a href="/catalogo.html" aria-label="Candy — Início"><svg viewBox="0 0 56 40" width="42" aria-hidden="true"><g fill="#ffbbd4" transform="rotate(-23 28 20)"><path d="m17 17-11-5 2 8-2 8 11-5m22-6 11-5-2 8 2 8-11-5"/><rect x="15" y="9" width="26" height="22" rx="10"/><path d="M20 26c6-2 6-10 11-15m-3 18c5-3 6-9 9-12" stroke="#ca7392" fill="none" stroke-width="3"/></g></svg></a></header>
-<main><section id="theater" aria-label="Área de reprodução"><div id="screen"></div><p id="status" role="status">Carregando player…</p></section>
-<div class="info"><div><p id="meta"></p><h1>Assistir</h1></div><div class="controls"><button id="full" type="button">⛶ Tela cheia</button><button id="trailer" type="button" hidden>Ver trailer</button><button id="retry" type="button">↻ Recarregar player</button></div></div>
-<form id="episodes" hidden><label>Temporada <input id="s" type="number" min="1" max="9999" required></label><label>Episódio <input id="e" type="number" min="1" max="9999" required></label><button>Abrir episódio</button></form>
-<details><summary>O vídeo não abriu?</summary><p>Se o provedor bloquear a reprodução ou a fonte estiver indisponível, você pode ver o trailer oficial aqui quando ele estiver disponível.</p></details></main></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090a0f">
+  <title>Assistir — Candy</title>
+  <link rel="icon" href="/assets/candy.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/watch.css?v=3">
+  <script type="module" src="/watch.js?v=6"></script>
+</head>
+<body>
+  <header>
+    <a id="back" href="/catalogo.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Voltar à ficha</a>
+    <a class="mark" href="/catalogo.html" aria-label="Candy — Início"><img src="/assets/candy.svg" alt="" width="36" height="32">Candy</a>
+  </header>
+  <main>
+    <section id="theater" aria-label="Área de reprodução">
+      <div id="screen"></div>
+      <p id="status" role="status">Carregando player…</p>
+    </section>
+    <div class="info">
+      <div><p id="meta"></p><h1>Assistir</h1></div>
+      <div class="controls">
+        <button id="full" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4"/></svg>Tela cheia</button>
+        <button id="trailer" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 4 14 8-14 8Z"/></svg>Ver trailer</button>
+        <button id="retry" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6m-6 0a8.4 8.4 0 1 1 1.1 7"/></svg>Recarregar</button>
+      </div>
+    </div>
+    <form id="episodes" hidden>
+      <label>Temporada <input id="s" type="number" min="1" max="9999" required></label>
+      <label>Episódio <input id="e" type="number" min="1" max="9999" required></label>
+      <button>Abrir episódio</button>
+    </form>
+    <details>
+      <summary>O vídeo não abriu?</summary>
+      <p>Se o provedor bloquear a reprodução ou a fonte estiver indisponível, você pode ver o trailer oficial quando ele estiver disponível.</p>
+    </details>
+  </main>
+</body>
+</html>

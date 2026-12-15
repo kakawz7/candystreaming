@@ -2,34 +2,18 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#141214">
-  <title>Entrar — Candy</title>
-  <link rel="stylesheet" href="style.css?v=3">
-  <script src="app.js?v=9" type="module"></script>
-  <script>try { if (localStorage.getItem('candy.quiet') === 'true') document.documentElement.classList.add('quiet'); } catch {}</script>
-  <style>.quiet .wall { animation:none; transform:translate(-50%, -50%) rotate(-6deg); }</style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a0e">
+  <title>Candy Streaming</title>
+  <style>body{background:#090a0e;color:white;font-family:system-ui}a{color:inherit}</style>
+  <script>
+    const routes = ['#inicio', '#filmes', '#series', '#lista'];
+    const target = new URL('catalogo.html', location.href);
+    const title = new URLSearchParams(location.search).get('titulo');
+    if (/^tt\d{7,10}$/.test(title)) target.searchParams.set('titulo', title);
+    else if (routes.includes(location.hash)) target.hash = location.hash;
+    location.replace(target.href);
+  </script>
 </head>
-<body>
-  <div class="cinema" aria-hidden="true"><div class="wall" id="posters"></div></div>
-  <main class="entrance">
-    <section class="login" aria-labelledby="title">
-      <div class="wordmark">Candy<span>.</span></div>
-      <h1 id="title">Entrar</h1>
-      <p class="intro">Use seu e-mail e senha para acessar o catálogo.</p>
-      <form id="loginForm">
-        <label for="email">E-mail</label>
-        <input id="email" type="email" autocomplete="email" placeholder="seu@email.com" required>
-        <div class="label-row"><label for="password">Senha</label><button type="button" class="link" data-action="A recuperação de senha">Esqueceu a senha?</button></div>
-        <div class="password-wrap"><input id="password" type="password" autocomplete="current-password" placeholder="Digite sua senha" required><button type="button" id="show" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="20" height="20"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></div>
-        <div hidden><label class="label-row" for="confirm-password">Confirmar senha</label><input id="confirm-password" type="password" autocomplete="new-password" placeholder="Repita sua senha" disabled></div>
-        <button class="primary" type="submit">Entrar</button>
-      </form>
-      
-      <p class="signup">Primeira vez aqui? <button class="link" type="button" data-action="O cadastro">Criar conta</button></p>
-      <p class="feedback" role="status" id="feedback"></p>
-    </section>
-    <div class="triptych" aria-hidden="true"><img src="assets/not-okay.webp" alt=""><img src="assets/the-end.webp" alt=""><img src="assets/dexter.webp" alt=""></div>
-  </main>
-</body>
+<body><a href="catalogo.html">Abrir o Candy</a></body>
 </html>

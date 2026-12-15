@@ -1,8 +1,19 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><title>Candy</title>
-<script>
-const catalogRoutes = ['#inicio', '#filmes', '#series', '#lista'];
-if (/[#&](access_token|error)=/.test(location.hash) || new URLSearchParams(location.search).has('code')) location.replace('login.html'+location.search+location.hash); else location.replace(catalogRoutes.includes(location.hash) ? 'catalogo.html' + location.hash : 'login.html');
-</script>
-<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
-</head><body><a href="login.html">Entrar no Candy</a></body></html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a0e">
+  <title>Candy Streaming</title>
+  <style>body{background:#090a0e;color:white;font-family:system-ui}a{color:inherit}</style>
+  <script>
+    const routes = ['#inicio', '#filmes', '#series', '#lista'];
+    const target = new URL('catalogo.html', location.href);
+    const title = new URLSearchParams(location.search).get('titulo');
+    if (/^tt\d{7,10}$/.test(title)) target.searchParams.set('titulo', title);
+    else if (routes.includes(location.hash)) target.hash = location.hash;
+    location.replace(target.href);
+  </script>
+</head>
+<body><a href="catalogo.html">Abrir o Candy</a></body>
+</html>

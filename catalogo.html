@@ -1,42 +1,108 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <style>html:not(.authenticated) body{display:none}</style>
-  <noscript><meta http-equiv="refresh" content="0;url=login.html"><style>body{display:none}</style></noscript>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#101113">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090a0e">
+  <meta name="description" content="Descubra filmes e séries em alta, explore os destaques do Candy e monte sua lista.">
   <title>Início — Candy</title>
-  <link rel="stylesheet" href="catalogo.css?v=20">
-  <script src="catalogo.js?v=22" type="module"></script>
-<link rel="stylesheet" href="titulo.css?v=2">
+  <link rel="icon" href="/assets/candy.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://image.tmdb.org">
+  <script>
+    if (!location.hash && !location.search) {
+      const preload = document.createElement('link');
+      preload.rel = 'preload';
+      preload.as = 'image';
+      preload.fetchPriority = 'high';
+      preload.href = 'https://image.tmdb.org/t/p/w1280/gNdLJU9TxrpGx4dkZidjys3fyy0.jpg';
+      document.head.append(preload);
+    }
+  </script>
+  <link rel="stylesheet" href="catalogo.css?v=23">
+  <link rel="stylesheet" href="titulo.css?v=3">
+  <script>
+    if (new URLSearchParams(location.search).has('titulo')) document.documentElement.classList.add('title-page');
+    try { if (localStorage.getItem('candy.quiet') === 'true') document.documentElement.classList.add('quiet'); } catch {}
+  </script>
+  <script type="module" src="catalogo.js?v=23"></script>
 </head>
 <body>
+  <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="play-icon" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M5 4.8c0-1.6 1.6-2.5 3-1.7l12.2 7.1a2.1 2.1 0 0 1 0 3.6L8 21c-1.4.8-3-.2-3-1.7Z"/></symbol>
+    <symbol id="plus-icon" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="check-icon" viewBox="0 0 24 24"><path d="m3.5 13 5.2 5.2L21 6"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="info-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9v.2"/></symbol>
+    <symbol id="star-icon" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="m12 1 3.4 7 7.6 1.1-5.5 5.4 1.3 7.5-6.8-3.5L5.2 22l1.3-7.5L1 9.1 8.6 8Z"/></symbol>
+    <symbol id="trend-icon" viewBox="0 0 24 24"><path d="m2 18 7-7 4.2 4.2L22 6m-7 0h7v7"/></symbol>
+    <symbol id="screen-icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="3"/><path d="M9 21h6"/></symbol>
+    <symbol id="bookmark-icon" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4.5L5 21Z"/></symbol>
+  </svg>
   <header class="topbar">
-    <a class="mark candy-mark" href="#inicio" aria-label="Candy — início"><svg aria-hidden="true" viewBox="0 0 56 40" fill="none"><g transform="rotate(-23 28 20)"><path d="m17 17-11-5 2 8-2 8 11-5m22-6 11-5-2 8 2 8-11-5" fill="#eb8fb2"/><rect x="15" y="9" width="26" height="22" rx="10" fill="#ffbfd6"/><path d="M20 26c6-2 6-10 11-15m-3 18c5-3 6-9 9-12" stroke="#cb6b92" stroke-width="3"/><path d="m19 15 4-3" stroke="#fff0f5" stroke-width="2" stroke-linecap="round"/></g></svg></a>
-    <div class="top-actions"><div class="find-box"><button id="find-toggle" class="round-action" aria-label="Pesquisar filmes e séries" aria-controls="search" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.7"/><path d="m16 16 5 5"/></svg></button>
-    <input type="search" id="search" maxlength="100" aria-label="Pesquisar filmes e séries" placeholder="Pesquisar filmes e séries" disabled></div>
-    <button class="settings-trigger round-action" aria-label="Configurações" aria-haspopup="dialog" aria-controls="settings"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4 1-2h4l1 2 2 1 2-.1 2 3.4-1.2 1.8v3.8l1.2 1.8-2 3.4-2-.1-2 1-1 2h-4l-1-2-2-1-2 .1-2-3.4 1.2-1.8v-3.8L3 8.3l2-3.4 2 .1Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></div>
-    <nav aria-label="Catálogo"><span class="bubble" aria-hidden="true"></span><a href="#inicio">Início</a><a href="#filmes">Filmes</a><a href="#series">Séries</a><a href="#lista">Minha lista</a></nav>
+    <a class="mark" href="#inicio" aria-label="Candy — Início"><img alt="" src="/assets/candy.svg" width="46" height="40">Candy</a>
+    <nav aria-label="Catálogo">
+      <span class="indicator" aria-hidden="true"></span>
+      <a href="#inicio">Início</a><a href="#filmes">Filmes</a><a href="#series">Séries</a><a href="#lista">Minha lista</a>
+    </nav>
+    <div class="top-actions">
+      <div class="find-box">
+        <button id="find-toggle" class="round" aria-label="Pesquisar filmes e séries" aria-controls="search" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+        </button>
+        <input type="search" id="search" maxlength="100" aria-label="Pesquisar filmes e séries" placeholder="Filmes e séries" disabled>
+      </div>
+      <button class="settings-trigger round" aria-label="Configurações" aria-haspopup="dialog" aria-controls="settings">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9.5 3 1-1h3l1 1 .5 1.8 2.1 1.3 2-.4 1.3.8 1.4 2.6-.3 1.5-1.5 1.3v1.4l1.5 1.5.1 1.5-1.5 2.5-1.4.5-1.9-.5-2 1.1-.5 1.5-1.1.6h-3l-1-.9-.5-1.6-2.1-1.2-1.9.5-1.3-.7L2 15.6l.3-1.6L4 12.7V11l-1.5-1.3-.2-1.4 1.5-2.6L5.1 5l2 .5L9 4.4Z"/><circle cx="12" cy="12" r="3.3"/></svg>
+      </button>
+    </div>
   </header>
   <main id="main">
-    <section class="hero" aria-labelledby="feature">
-      <img class="hero-art" src="https://image.tmdb.org/t/p/w1280/8sNiAPPYU14PUepFNeSNGUTiHW.jpg" alt="" fetchpriority="high">
+    <section class="hero" aria-label="Destaques" aria-roledescription="carrossel">
+      <div class="scenes" aria-hidden="true"></div>
       <div class="hero-copy">
-        <p class="meta">Filme em destaque <i></i> 2014 <i></i> 2h 49min</p>
-        <h1 id="feature">Interestelar</h1>
-        <p class="synopsis">Cooper deixa a filha na Terra e atravessa um buraco de minhoca em busca de um novo lar para a humanidade.</p>
-        <button id="feature-info" type="button">Mais informações</button> <button id="feature-save" type="button"></button>
+        <div class="eyebrow"><i aria-hidden="true"></i>Em destaque</div>
+        <div id="feature-content" aria-live="polite" aria-atomic="true">
+          <h1 id="feature"></h1>
+          <p class="meta"></p>
+          <p class="synopsis"></p>
+        </div>
+        <div class="actions">
+          <a id="feature-play" class="primary"><svg aria-hidden="true"><use href="#play-icon"/></svg><span>Assistir</span></a>
+          <a id="feature-info" class="secondary"><svg aria-hidden="true"><use href="#info-icon"/></svg>Detalhes</a>
+          <button id="feature-save" class="secondary round"></button>
+        </div>
+      </div>
+      <div class="selector" role="group" aria-label="Selecionar destaque">
+        <button class="round prev" aria-label="Destaque anterior"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+        <div class="thumbnails"></div>
+        <button class="round next" aria-label="Próximo destaque"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
       </div>
     </section>
-    <section id="results" hidden><h1>Resultados da busca</h1><p role="status"></p><div class="posters"></div></section><div id="collections"></div>
+    <section id="results" hidden><h1>Resultados da busca</h1><p role="status"></p><div class="posters"></div></section>
+    <div id="collections"></div>
+    <noscript>Ative o JavaScript para explorar o catálogo.</noscript>
   </main>
-  <dialog id="details">
-    <button class="close" aria-label="Voltar ao catálogo">‹ Voltar</button>
+  <article id="details" aria-labelledby="detail-title" hidden>
+    <a class="back" href="catalogo.html"><svg class="prev" aria-hidden="true"><use href="#chevron"/></svg> Voltar</a>
+    <div class="detail-body">
+      <p class="meta" id="detail-meta"></p>
+      <h1 id="detail-title"></h1>
+      <p id="rating"></p>
+      <p id="detail-copy"></p>
+      <div id="episode-fields" hidden>
+        <label>Temporada <input type="number" min="1" max="9999" value="1" required></label>
+        <label>Episódio <input type="number" min="1" max="9999" value="1" required></label>
+      </div>
+      <div class="actions">
+        <a id="watch" class="primary" hidden><svg aria-hidden="true"><use href="#play-icon"/></svg>Assistir</a>
+        <button id="detail-save" class="secondary"></button>
+        <a id="imdb-link" target="_blank" rel="noopener noreferrer">IMDb ↗</a>
+      </div>
+    </div>
     <img id="detail-art" alt="">
-    <div class="detail-body"><p class="meta" id="detail-meta"></p><div class="glass-title"><div aria-hidden="true" id="glass-surface"></div><h2 id="detail-title"></h2></div><p id="rating"></p><div id="episode-fields" hidden><label>Temporada <input type="number" min="1" max="9999" value="1"></label> <label>Episódio <input type="number" min="1" max="9999" value="1"></label></div><div class="title-actions"><button id="watch" hidden>Assistir</button><button id="detail-save" type="button"></button><a id="imdb-link" target="_blank" rel="noopener">Ver no IMDb ↗</a></div><p id="detail-copy"></p></div>
-    <div id="player"></div>
-  </dialog>
+  </article>
+  <p class="detail-loading" role="status">Carregando título…</p>
+  <div id="notice" role="status"></div>
   <dialog id="settings" aria-labelledby="settings-title">
     <button class="close" aria-label="Fechar configurações" autofocus>×</button>
     <h2 id="settings-title">Configurações</h2>
@@ -44,14 +110,13 @@
     <label class="setting"><span>Reduzir movimento<small>Desativa animações. A preferência do dispositivo também é respeitada.</small></span><input id="quiet" type="checkbox"></label>
     <label class="setting"><span>Mostrar sinopse no destaque</span><input id="summary-toggle" type="checkbox"></label>
     <h3>Armazenamento local</h3>
-    <p>Preferências de exibição neste dispositivo.</p>
+    <p>Sua lista e suas preferências ficam neste navegador. Limpar as preferências mantém os títulos salvos.</p>
     <button id="delete-profile">Limpar preferências locais</button>
     <div id="confirm-delete" hidden><p>Limpar as preferências de exibição deste navegador?</p>
     <button id="cancel-delete">Cancelar</button> <button id="erase">Confirmar exclusão</button></div>
     <h3>Sobre o Candy</h3>
     <details><summary>Termos de uso</summary><p>Use o catálogo para descobrir títulos e organizar sua lista pessoal. A disponibilidade de cada vídeo depende do provedor de reprodução. Respeite os direitos das obras e as condições do serviço que fornece o vídeo.</p></details>
     <details><summary>Créditos das APIs</summary><p><a href="https://www.themoviedb.org/">TMDB</a> fornece o catálogo, as sinopses e as imagens. Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</p><p><a href="https://www.omdbapi.com/">OMDb</a> fornece as notas do IMDb. O player incorporado é fornecido pela SuperFlixAPI.</p></details>
-    <h3>Conta</h3><a class="exit-preview" href="login.html">Sair da conta</a>
   </dialog>
 </body>
 </html>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 151">
+  <g fill="none" stroke="#fff7e9" stroke-width="7.5">
+    <path d="M4 6h52a48 48 0 0 1 0 96H4M143 6v48a48 48 0 1 0 96 0V6M279 102V54a48 48 0 1 1 96 0v48M415 102V54a48 48 0 1 1 96 0v48"/>
+  </g>
+  <circle cx="463" cy="62" r="10" fill="#ffe9ba"/>
+  <text x="264" y="146" text-anchor="middle" fill="#fff7e9" font-size="18" font-family="Arial,sans-serif" letter-spacing="11">PARTE DOIS</text>
+</svg>

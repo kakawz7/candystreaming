@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 44">
+  <defs>
+    <linearGradient id="gum" x1="0" y1="0" x2="0.5" y2="1">
+      <stop stop-color="#ffe0ea"/><stop offset=".45" stop-color="#ff97c8"/><stop offset="1" stop-color="#fb578f"/>
+    </linearGradient>
+    <clipPath id="sweet"><rect x="12" y="10" width="28" height="24" rx="12"/></clipPath>
+  </defs>
+  <g transform="rotate(-27 26 22)">
+    <path fill="url(#gum)" d="M13 17 3 12Q1 11 1 14l1.5 8L1 30q0 3 2 2l10-5a15 15 0 0 1 0-10ZM39 17l10-5q2-1 2 2l-1.5 8 1.5 8q0 3-2 2l-10-5a15 15 0 0 0 0-10Z"/>
+    <g clip-path="url(#sweet)">
+      <path fill="url(#gum)" d="M12 10h28v24H12z"/>
+      <path fill="none" stroke="#fff4fa" stroke-width="4.4" d="M12 31c14-5 5-17 17-23M23 37c12-6 3-17 16-24"/>
+    </g>
+  </g>
+</svg>

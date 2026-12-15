@@ -1,12 +1,78 @@
-export const titles = [{
-  "key": 157336,
-  "kind": "movie",
-  "type": "Filme",
-  "name": "Interestelar",
-  "description": "As reservas naturais da Terra estão chegando ao fim e um grupo de astronautas recebe a missão de verificar possíveis planetas para receberem a população mundial, possibilitando a continuação da espécie. Cooper é chamado para liderar o grupo e aceita a missão sabendo que pode nunca mais ver os filhos. Ao lado de Brand, Jenkins e Doyle, ele seguirá em busca de um novo lar.",
-  "year": "2014",
-  "genre": "Ficção científica",
-  "poster": "https://image.tmdb.org/t/p/w342/tR1XVa5bxgdh2bRw2u0DzrgkO2l.jpg",
-  "id": "tt0816692",
-  "backdrop": "https://image.tmdb.org/t/p/w1280/8sNiAPPYU14PUepFNeSNGUTiHW.jpg"
-}];
+// A seleção inicial funciona mesmo enquanto as coleções do TMDB carregam.
+export const titles = [
+  {
+    "key": 335984,
+    "kind": "movie",
+    "type": "Filme",
+    "name": "Blade Runner 2049",
+    "description": "Um segredo ameaça o futuro da humanidade. Para desvendá-lo, o agente K precisa encontrar um caçador de androides que sumiu há 30 anos.",
+    "year": "2017",
+    "genre": "Ficção científica",
+    "poster": "https://image.tmdb.org/t/p/w342/49pANIZXRAdHUiWjjBv4vxPeqRC.jpg",
+    "id": "tt1856101",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/gNdLJU9TxrpGx4dkZidjys3fyy0.jpg",
+    "rating": "8.0",
+    "art": "blade",
+    "length": "2h 44min"
+  },
+  {
+    "key": 693134,
+    "kind": "movie",
+    "type": "Filme",
+    "name": "Duna: Parte Dois",
+    "description": "Em Arrakis, Paul se une a Chani e aos Fremen para enfrentar os responsáveis pela queda de sua família. Mas suas visões anunciam uma guerra.",
+    "year": "2024",
+    "genre": "Aventura",
+    "poster": "https://image.tmdb.org/t/p/w342/VMy4UGsI2u3f4fALGeCqCdsQBb.jpg",
+    "id": "tt15239678",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/24Ov8wnusgnzXwjV1eDm0Lzo5da.jpg",
+    "rating": "8.4",
+    "art": "duna",
+    "length": "2h 47min"
+  },
+  {
+    "key": 119051,
+    "kind": "tv",
+    "type": "Série",
+    "name": "Wandinha",
+    "description": "Entre aulas na Escola Nunca Mais e visões do passado, Wandinha Addams investiga uma série de crimes que assombra a cidade.",
+    "year": "2022",
+    "genre": "Mistério",
+    "poster": "https://image.tmdb.org/t/p/w342/7rxiQrZjrer0RB9qNA8rHYFo53R.jpg",
+    "id": "tt13443470",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/iHSwvRVsRyxpX7FE7GbviaDvgGZ.jpg",
+    "rating": "8.0",
+    "art": "wandinha",
+    "length": "Série"
+  },
+  {
+    "key": 10681,
+    "kind": "movie",
+    "type": "Filme",
+    "name": "WALL·E",
+    "description": "Depois de séculos limpando a Terra sozinho, um pequeno robô conhece EVA e embarca em uma viagem que pode mudar o destino da humanidade.",
+    "year": "2008",
+    "genre": "Animação",
+    "poster": "https://image.tmdb.org/t/p/w342/qNiwJPVCO4cgiM8LVtxwPV2HxHS.jpg",
+    "id": "tt0910970",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/nYs4ZwnJBK4AgljhvzwNz7fpr3E.jpg",
+    "rating": "8.4",
+    "art": "wall",
+    "length": "1h 38min"
+  },
+  {
+    "key": 157336,
+    "kind": "movie",
+    "type": "Filme",
+    "name": "Interestelar",
+    "description": "Cooper deixa os filhos na Terra e atravessa um buraco de minhoca em busca de um novo lar para a humanidade.",
+    "year": "2014",
+    "genre": "Ficção científica",
+    "poster": "https://image.tmdb.org/t/p/w342/tR1XVa5bxgdh2bRw2u0DzrgkO2l.jpg",
+    "id": "tt0816692",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/8sNiAPPYU14PUepFNeSNGUTiHW.jpg",
+    "rating": "8.7",
+    "art": "inter",
+    "length": "2h 49min"
+  }
+];
